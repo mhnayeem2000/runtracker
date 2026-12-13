@@ -2,7 +2,7 @@
 {% block title %}Home · SpeedX{% endblock %}
 {% block content %}
 <div class="dashboard-page">
-  <section class="run-hero">
+  <section class="run-hero scroll-reveal" data-reveal>
     <div class="run-hero-art" aria-hidden="true">
       <img src="{% static 'images/speedx-mark.webp' %}" alt="">
     </div>
@@ -19,49 +19,45 @@
   </section>
 
   <section class="dashboard-stats" aria-label="Running statistics">
-    <article class="metric-card">
+    <article class="metric-card scroll-reveal" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-coral"><i class="bi bi-signpost-split-fill"></i></span><span class="metric-period">ALL TIME</span></div>
       <div class="metric-label">Total distance</div>
       <div class="metric-value">{{ summary.distance_m|km }} <small>km</small></div>
     </article>
-    <article class="metric-card">
+    <article class="metric-card scroll-reveal reveal-delay-1" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-violet"><i class="bi bi-stopwatch-fill"></i></span><span class="metric-period">ALL TIME</span></div>
       <div class="metric-label">Time on the move</div>
       <div class="metric-value">{{ summary.duration_s|hms }}</div>
     </article>
-    <article class="metric-card">
+    <article class="metric-card scroll-reveal reveal-delay-2" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-blue"><i class="bi bi-activity"></i></span><span class="metric-period">TOTAL</span></div>
       <div class="metric-label">Runs completed</div>
       <div class="metric-value">{{ summary.runs }}</div>
     </article>
-    <article class="metric-card">
+    <article class="metric-card scroll-reveal reveal-delay-3" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-green"><i class="bi bi-speedometer2"></i></span><span class="metric-period">AVERAGE</span></div>
       <div class="metric-label">Pace per km</div>
       <div class="metric-value">{{ summary.avg_pace|pace }} <small>/km</small></div>
     </article>
-    <article class="metric-card">
+    <article class="metric-card scroll-reveal reveal-delay-4" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-amber"><i class="bi bi-wind"></i></span><span class="metric-period">AVERAGE</span></div>
       <div class="metric-label">Speed</div>
       <div class="metric-value">{{ summary.avg_speed|kmh }} <small>km/h</small></div>
     </article>
-    <article class="metric-card">
+    <article class="metric-card scroll-reveal reveal-delay-5" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-pink"><i class="bi bi-trophy-fill"></i></span><span class="metric-period">PERSONAL BEST</span></div>
       <div class="metric-label">Longest run</div>
       <div class="metric-value">{{ records.longest.distance_meters|km }} <small>km</small></div>
     </article>
   </section>
 
-  <section class="dashboard-section">
-    <div class="dashboard-section-heading">
-      <div><div class="section-kicker">YOUR PROGRESS</div><h2>Running rhythm</h2></div>
-      <span class="section-icon"><i class="bi bi-graph-up-arrow"></i></span>
-    </div>
+  <section class="dashboard-section" aria-label="Running distance">
     <div class="chart-grid">
-      <article class="dashboard-card chart-card">
+      <article class="dashboard-card chart-card scroll-reveal" data-reveal>
         <div class="card-heading"><div><h3>Weekly distance</h3><p>Last 8 weeks · kilometres</p></div><span class="chart-unit">KM</span></div>
         <div class="chart-wrap"><canvas id="weeklyChart" aria-label="Weekly running distance chart"></canvas></div>
       </article>
-      <article class="dashboard-card chart-card">
+      <article class="dashboard-card chart-card scroll-reveal reveal-delay-1" data-reveal>
         <div class="card-heading"><div><h3>Monthly distance</h3><p>Last 12 months · kilometres</p></div><span class="chart-unit">KM</span></div>
         <div class="chart-wrap"><canvas id="monthlyChart" aria-label="Monthly running distance chart"></canvas></div>
       </article>
@@ -69,7 +65,7 @@
   </section>
 
   <section class="dashboard-bottom-grid">
-    <article class="dashboard-card activity-card">
+    <article class="dashboard-card activity-card scroll-reveal" data-reveal>
       <div class="card-heading">
         <div><div class="section-kicker">KEEP YOUR STREAK GOING</div><h2>Recent runs</h2></div>
         <a class="text-link" href="{% url 'running:list' %}">See all <i class="bi bi-arrow-right"></i></a>
@@ -91,7 +87,7 @@
       {% endfor %}
     </article>
 
-    <article class="dashboard-card leaderboard-card">
+    <article class="dashboard-card leaderboard-card scroll-reveal reveal-delay-1" data-reveal>
       <div class="card-heading">
         <div><div class="section-kicker">MOVE TOGETHER</div><h2>Group leaderboard</h2></div>
         <span class="section-icon"><i class="bi bi-people-fill"></i></span>
@@ -120,5 +116,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}?v=2"></script>
 {% endblock %}

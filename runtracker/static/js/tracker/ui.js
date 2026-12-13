@@ -12,6 +12,7 @@ const els = {
   time: $("t-time"), dist: $("t-dist"), pace: $("t-pace"), speed: $("t-speed"), avg: $("t-avg"), max: $("t-max"),
   calories: $("t-calories"), steps: $("t-steps"),
   gps: $("gps-badge"), gpsLabel: $("gps-badge").querySelector(".gps-status__label"),
+  mapState: $("tracker-map-state"), mapStateLabel: $("tracker-map-state-label"),
   sync: $("sync-badge"), syncButton: $("btn-sync"), notice: $("notice"),
   setup: $("setup"), start: $("btn-start"), rowActive: $("row-active"), rowPaused: $("row-paused"), discard: $("btn-discard"),
 };
@@ -45,6 +46,9 @@ function renderStats() {
 
 function renderState() {
   const s = tracker.state;
+  const mapState = s === "recording" ? "active" : s === "paused" ? "paused" : "ready";
+  els.mapState.dataset.state = mapState;
+  els.mapStateLabel.textContent = mapState.toUpperCase();
   els.setup.classList.toggle("d-none", s !== "idle");
   els.start.classList.toggle("d-none", s !== "idle");
   els.rowActive.classList.toggle("d-none", s !== "recording");
@@ -110,7 +114,7 @@ tracker.addEventListener("gpserror", (e) => {
 });
 tracker.addEventListener("sync", (e) => {
   els.sync.textContent = e.detail.ok ? `Synced${e.detail.pending ? ` (${e.detail.pending} left)` : ""}` : `Offline · ${e.detail.pending} saved on device`;
-  els.sync.className = `badge ${e.detail.ok ? "text-bg-light text-muted" : "text-bg-warning"}`;
+  els.sync.className = `tracker-sync-badge ${e.detail.ok ? "tracker-sync-badge--ok" : "tracker-sync-badge--offline"}`;
 });
 tracker.addEventListener("queued", () => notice("<i class='bi bi-wifi-off'></i> You are offline. Your run is saved on this device and will finish automatically when you reconnect. Keep this page open if you can.", "info"));
 tracker.addEventListener("finished", (e) => {

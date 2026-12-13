@@ -4,7 +4,6 @@
   <a class="brand" href="{{ u_home }}" aria-label="SpeedX home">
     <img src="{% static 'images/speedx-wordmark.webp' %}" alt="SpeedX">
   </a>
-  <div class="sidebar-caption">YOUR RUNNING COMPANION</div>
   <nav class="nav flex-column mt-3">
     <a class="nav-link {% if request.path == u_home %}active{% endif %}" href="{{ u_home }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
     <a class="nav-link {% if request.path == u_run %}active{% endif %}" href="{{ u_run }}"><i class="bi bi-play-circle"></i> Start a run</a>

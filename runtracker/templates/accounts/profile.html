@@ -1,17 +1,38 @@
 {% extends "base.html" %}{% block title %}Profile · RunTracker{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Profile &amp; privacy</h1>
-<form method="post" enctype="multipart/form-data" class="row g-3" novalidate>{% csrf_token %}
-  <div class="col-lg-6"><div class="card"><div class="card-body">
-    <h2 class="h6 text-uppercase text-muted">Account</h2>
-    {% include "components/form_fields.html" with form=uform %}
-  </div></div></div>
-  <div class="col-lg-6"><div class="card"><div class="card-body">
-    <h2 class="h6 text-uppercase text-muted">Running profile</h2>
-    {% if user.profile.profile_picture %}<img src="{{ user.profile.profile_picture.url }}" class="avatar mb-3" alt="avatar">{% endif %}
-    {% include "components/form_fields.html" with form=pform %}
-    <div class="form-text mb-2">The privacy zone hides the first and last N metres of your routes from other people (e.g. your home).</div>
-  </div></div></div>
-  <div class="col-12"><button class="btn btn-primary" type="submit">Save changes</button></div>
-</form>
+<div class="premium-page profile-page">
+  <section class="premium-page-hero scroll-reveal" data-reveal>
+    <div class="premium-page-copy">
+      <span class="premium-page-eyebrow"><i class="bi bi-person-fill"></i> YOUR ACCOUNT</span>
+      <h1>Profile &amp; privacy</h1>
+      <p>Manage your details, running preferences and route privacy.</p>
+    </div>
+    <span class="premium-hero-mark" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+  </section>
+
+  <form method="post" enctype="multipart/form-data" class="profile-form" novalidate>
+    {% csrf_token %}
+    <section class="profile-section-card scroll-reveal" data-reveal>
+      <div class="profile-card-heading">
+        <span class="profile-card-icon"><i class="bi bi-person-lines-fill"></i></span>
+        <div><h2>Account details</h2><p>Your name and contact information</p></div>
+      </div>
+      {% include "components/form_fields.html" with form=uform %}
+    </section>
+
+    <section class="profile-section-card scroll-reveal reveal-delay-1" data-reveal>
+      <div class="profile-card-heading">
+        <span class="profile-card-icon"><i class="bi bi-person-badge"></i></span>
+        <div><h2>Running profile</h2><p>Personal settings for your activities</p></div>
+      </div>
+      {% if user.profile.profile_picture %}<img src="{{ user.profile.profile_picture.url }}" class="profile-page-avatar" alt="Profile photo">{% endif %}
+      {% include "components/form_fields.html" with form=pform %}
+      <div class="profile-privacy-note"><i class="bi bi-shield-check"></i><span>The privacy zone hides the first and last N metres of your routes from other people, such as around your home.</span></div>
+    </section>
+
+    <div class="profile-save-row">
+      <button class="profile-save-button" type="submit"><i class="bi bi-check2-circle"></i> Save changes</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

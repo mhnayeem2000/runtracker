@@ -46,7 +46,11 @@ class DashboardTests(TestCase):
         self.assertContains(response, "/static/images/speedx-wordmark.webp")
         self.assertContains(response, 'src="/media/avatars/dashboard-test.png"', count=2)
         self.assertNotContains(response, "YOUR RUNNING SPACE")
+        self.assertNotContains(response, "YOUR RUNNING COMPANION")
+        self.assertNotContains(response, "YOUR PROGRESS")
+        self.assertNotContains(response, "Running rhythm")
         self.assertContains(response, "dashboard-page")
+        self.assertContains(response, 'class="run-hero scroll-reveal" data-reveal')
 
     def test_platform_admin_requires_superuser(self):
         self.client.force_login(self.u)

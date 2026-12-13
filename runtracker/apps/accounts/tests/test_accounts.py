@@ -61,6 +61,10 @@ class AccountTests(TestCase):
         page = self.client.get(reverse("accounts:profile"))
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, 'bi bi-person"></i> Profile &amp; privacy')
+        self.assertNotContains(page, '<span class="profile-name">p</span>')
+        self.assertContains(page, 'class="profile-menu dropdown-toggle"')
+        self.assertContains(page, 'class="dropdown-menu dropdown-menu-end profile-dropdown-menu"')
+        self.assertContains(page, "Manage your account")
         response = self.client.post(reverse("accounts:profile"), {
             "first_name": "", "last_name": "", "email": "p@x.com",
             "date_of_birth": "", "gender": "", "bio": "", "preferred_unit": "km",

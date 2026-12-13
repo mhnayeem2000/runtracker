@@ -1,8 +1,35 @@
 {% extends "base.html" %}{% block title %}Groups{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">My groups</h1><a class="btn btn-primary" href="{% url 'groups:create' %}"><i class="bi bi-plus-lg"></i> New group</a></div>
-<div class="row g-3">{% for g in groups %}
-  <div class="col-md-6 col-xl-4"><a class="card h-100 text-decoration-none text-reset hover-lift" href="{% url 'groups:detail' g.id %}"><div class="card-body">
-    <h2 class="h5"><i class="bi bi-people-fill text-primary"></i> {{ g.name }}</h2><p class="text-muted small mb-0">{{ g.description|truncatechars:100 }}</p></div></a></div>
-{% empty %}<div class="col-12">{% url 'groups:create' as u %}{% include "components/empty_state.html" with icon="bi-people" title="No groups yet" text="Create a family group and invite members by email." href=u cta="Create group" %}</div>{% endfor %}</div>
+<div class="premium-page groups-page">
+  <section class="premium-page-hero scroll-reveal" data-reveal>
+    <div class="premium-page-copy">
+      <span class="premium-page-eyebrow"><i class="bi bi-people-fill"></i> RUN TOGETHER</span>
+      <h1>My groups</h1>
+      <p>Share motivation, routes and milestones with your running crew.</p>
+    </div>
+    <a class="premium-page-action" href="{% url 'groups:create' %}"><i class="bi bi-plus-lg"></i> New group</a>
+  </section>
+
+  {% if groups %}
+    <section class="groups-grid" aria-label="Your groups">
+      {% for g in groups %}
+        <a class="group-card scroll-reveal {% cycle '' 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' 'reveal-delay-5' %}" data-reveal href="{% url 'groups:detail' g.id %}">
+          <span class="group-card-icon"><i class="bi bi-people-fill"></i></span>
+          <span class="group-card-copy">
+            <strong>{{ g.name }}</strong>
+            <small>{{ g.description|default:"A private space for shared running goals."|truncatechars:120 }}</small>
+          </span>
+          <i class="bi bi-arrow-up-right group-card-arrow" aria-hidden="true"></i>
+        </a>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="premium-empty-card scroll-reveal" data-reveal>
+      <span class="premium-empty-icon"><i class="bi bi-people-fill"></i></span>
+      <h2>No groups yet</h2>
+      <p>Create a family group and invite members by email.</p>
+      <a class="premium-page-action" href="{% url 'groups:create' %}"><i class="bi bi-plus-lg"></i> Create group</a>
+    </section>
+  {% endif %}
+</div>
 {% endblock %}

@@ -1,3 +1,28 @@
 {% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
-{% block content %}<div class="row"><div class="col-md-8 col-lg-5"><h1 class="h3 mb-3">{{ title }}</h1>
-<form method="post" novalidate>{% csrf_token %}{% include "components/form_fields.html" %}<button class="btn btn-primary">Save</button> <a class="btn btn-link" href="{% url 'groups:list' %}">Cancel</a></form></div></div>{% endblock %}
+{% block content %}
+<div class="premium-page group-form-page">
+  <section class="premium-page-hero scroll-reveal" data-reveal>
+    <div class="premium-page-copy">
+      <span class="premium-page-eyebrow"><i class="bi bi-people-fill"></i> RUN TOGETHER</span>
+      <h1>{{ title }}</h1>
+      <p>Create a private space to share running goals with your crew.</p>
+    </div>
+    <span class="premium-hero-mark" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+  </section>
+
+  <section class="group-form-card scroll-reveal reveal-delay-1" data-reveal>
+    <div class="premium-form-heading">
+      <span class="premium-form-icon"><i class="bi bi-card-text"></i></span>
+      <div><h2>Group details</h2><p>Choose a name and tell members what the group is about.</p></div>
+    </div>
+    <form method="post" class="premium-form" novalidate>
+      {% csrf_token %}
+      {% include "components/form_fields.html" %}
+      <div class="premium-form-actions">
+        <button class="premium-form-submit" type="submit"><i class="bi bi-check2-circle"></i> Save</button>
+        <a class="premium-form-cancel" href="{% url 'groups:list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

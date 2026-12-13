@@ -37,6 +37,11 @@ class TrackerPageTests(TestCase):
         self.assertContains(response, 'id="btn-sync"')
         self.assertContains(response, 'id="t-calories"')
         self.assertContains(response, 'id="t-steps"')
+        self.assertNotContains(response, "SPEEDX RUN TRACKER")
+        self.assertNotContains(response, "Make every run count")
+        self.assertNotContains(response, "tracker-heading-mark")
+        self.assertContains(response, 'class="tracker-layout"')
+        self.assertContains(response, 'id="tracker-map-state"')
 
     def test_tracker_config_uses_null_for_unset_measurements(self):
         user = get_user_model().objects.create_user("tracker-empty", password="long-password-123")

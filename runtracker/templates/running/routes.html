@@ -1,8 +1,30 @@
 {% extends "base.html" %}{% load static %}{% block title %}Saved routes{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Saved routes</h1>
-<div class="card overflow-hidden"><div id="routes-map" class="map-box map-detail" data-routes-url="/api/v1/routes/" data-detail-base="/run/activities/"></div></div>
-<p class="small text-muted mt-2">Tap a route to open the run. Your last 60 runs are shown.</p>
+<div class="routes-page">
+  <section class="routes-hero scroll-reveal" data-reveal>
+    <div class="routes-hero-copy">
+      <span class="routes-eyebrow"><i class="bi bi-signpost-split-fill"></i> YOUR ROUTE COLLECTION</span>
+      <h1>Saved routes</h1>
+      <p>Explore your running paths and revisit every mile.</p>
+    </div>
+    <a class="routes-hero-action" href="{% url 'running:tracker' %}"><i class="bi bi-play-fill"></i> Start a run <i class="bi bi-arrow-up-right"></i></a>
+  </section>
+
+  <section class="routes-map-card scroll-reveal reveal-delay-1" data-reveal aria-label="Saved routes map">
+    <div class="routes-map-heading">
+      <span class="routes-map-icon"><i class="bi bi-map"></i></span>
+      <div class="routes-map-title"><strong>Route overview</strong><small>Your recent GPS tracks</small></div>
+      <span class="routes-map-badge"><i class="bi bi-layers"></i> LAST 60 RUNS</span>
+    </div>
+    <div class="routes-map-frame">
+      <div id="routes-map" class="map-box map-detail routes-map" data-routes-url="/api/v1/routes/" data-detail-base="/run/activities/"></div>
+    </div>
+    <div class="routes-map-footer">
+      <span class="routes-map-footer-icon"><i class="bi bi-hand-index-thumb"></i></span>
+      <span>Tap a path on the map to open its run details.</span>
+    </div>
+  </section>
+</div>
 {% endblock %}
 {% block maps %}{% include "components/maps_loader.html" %}{% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/maps/routes-page.js' %}"></script>{% endblock %}

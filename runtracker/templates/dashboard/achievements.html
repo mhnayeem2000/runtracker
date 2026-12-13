@@ -1,10 +1,39 @@
-{% extends "base.html" %}{% load fmt %}{% block title %}Achievements{% endblock %}
+{% extends "base.html" %}{% block title %}Achievements{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Achievements</h1>
-{% if not items %}{% include "components/empty_state.html" with icon="bi-trophy" title="No achievements defined" text="Run: python manage.py seed_achievements" %}{% endif %}
-<div class="row g-3">{% for i in items %}
-  <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 text-center achievement {% if not i.earned_at %}locked{% endif %}"><div class="card-body">
-    <i class="bi {{ i.a.icon }} display-5"></i><h2 class="h6 mt-2">{{ i.a.name }}</h2><p class="small text-muted mb-1">{{ i.a.description }}</p>
-    {% if i.earned_at %}<span class="badge text-bg-success">Earned {{ i.earned_at|date:"j M Y" }}</span>{% else %}<span class="badge text-bg-secondary">Locked</span>{% endif %}
-  </div></div></div>{% endfor %}</div>
+<div class="premium-page achievements-page">
+  <section class="premium-page-hero scroll-reveal" data-reveal>
+    <div class="premium-page-copy">
+      <span class="premium-page-eyebrow"><i class="bi bi-trophy-fill"></i> YOUR MILESTONES</span>
+      <h1>Achievements</h1>
+      <p>Every badge is a reminder of how far you have come.</p>
+    </div>
+    <span class="premium-hero-mark" aria-hidden="true"><i class="bi bi-award"></i></span>
+  </section>
+
+  {% if items %}
+    <section class="achievements-grid" aria-label="Running achievements">
+      {% for i in items %}
+        <article class="achievement-card {% if i.earned_at %}earned{% else %}locked{% endif %} scroll-reveal {% cycle '' 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' 'reveal-delay-5' %}" data-reveal>
+          <div class="achievement-card-top">
+            <span class="achievement-icon"><i class="bi {{ i.a.icon }}"></i></span>
+            {% if i.earned_at %}
+              <span class="achievement-status achievement-status-earned"><i class="bi bi-check-circle-fill"></i> Earned</span>
+            {% else %}
+              <span class="achievement-status achievement-status-locked"><i class="bi bi-lock-fill"></i> Locked</span>
+            {% endif %}
+          </div>
+          <h2>{{ i.a.name }}</h2>
+          <p>{{ i.a.description }}</p>
+          {% if i.earned_at %}<small class="achievement-date">Unlocked {{ i.earned_at|date:"j M Y" }}</small>{% endif %}
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="premium-empty-card scroll-reveal" data-reveal>
+      <span class="premium-empty-icon"><i class="bi bi-trophy"></i></span>
+      <h2>No achievements defined</h2>
+      <p>Your milestones will appear here once achievements are set up.</p>
+    </section>
+  {% endif %}
+</div>
 {% endblock %}

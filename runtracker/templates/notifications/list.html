@@ -1,8 +1,42 @@
 {% extends "base.html" %}{% block title %}Notifications{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Notifications</h1>
-<form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Mark all read</button></form></div>
-<div class="list-group">{% for n in items %}
-  <a class="list-group-item list-group-item-action {% if not n.is_read %}fw-semibold{% endif %}" href="{{ n.link|default:'#' }}">{{ n.text }}<div class="small text-muted">{{ n.created_at|timesince }} ago</div></a>
-{% empty %}{% include "components/empty_state.html" with icon="bi-bell" title="All caught up" text="Invitations and achievements will appear here." %}{% endfor %}</div>
+<div class="premium-page notifications-page">
+  <section class="premium-page-hero notifications-hero scroll-reveal" data-reveal>
+    <div class="premium-page-copy">
+      <span class="premium-page-eyebrow"><i class="bi bi-bell-fill"></i> YOUR UPDATES</span>
+      <h1>Notifications</h1>
+      <p>Invitations, achievements and important account updates.</p>
+    </div>
+    <form method="post" action="{% url 'notifications:read_all' %}">
+      {% csrf_token %}
+      <button class="notification-read-all" type="submit"><i class="bi bi-check2-all"></i> Mark all read</button>
+    </form>
+  </section>
+
+  <section class="notification-list-card scroll-reveal reveal-delay-1" data-reveal aria-label="Your notifications">
+    <div class="notification-list-heading">
+      <span class="premium-form-icon"><i class="bi bi-inbox"></i></span>
+      <div><h2>Recent updates</h2><p>Stay up to date with your running community.</p></div>
+    </div>
+    <div class="notification-items">
+      {% for n in items %}
+        <a class="notification-item {% if not n.is_read %}unread{% endif %} scroll-reveal" data-reveal href="{{ n.link|default:'#' }}">
+          <span class="notification-item-icon"><i class="bi bi-bell"></i></span>
+          <span class="notification-item-copy">
+            <strong>{{ n.text }}</strong>
+            <small>{{ n.created_at|timesince }} ago</small>
+          </span>
+          {% if not n.is_read %}<span class="notification-unread-dot" aria-label="Unread"></span>{% endif %}
+          <i class="bi bi-chevron-right notification-item-chevron" aria-hidden="true"></i>
+        </a>
+      {% empty %}
+        <div class="notification-empty">
+          <span class="premium-empty-icon"><i class="bi bi-bell"></i></span>
+          <h3>All caught up</h3>
+          <p>Invitations and achievements will appear here.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
 {% endblock %}

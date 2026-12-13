@@ -1,6 +1,23 @@
 // Global UI helpers: bootstrap-style form classes, auto toasts, window.showToast
 (function () {
+  function initScrollReveal() {
+    var targets = document.querySelectorAll("[data-reveal]");
+    if (!targets.length || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    targets.forEach(function (target) { target.classList.add("scroll-reveal-pending"); });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    targets.forEach(function (target) { observer.observe(target); });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initScrollReveal();
     document.querySelectorAll("form input, form textarea, form select").forEach(function (el) {
       if (el.classList.contains("form-control") || el.classList.contains("form-select") || el.classList.contains("form-check-input")) return;
       var t = (el.getAttribute("type") || "").toLowerCase();

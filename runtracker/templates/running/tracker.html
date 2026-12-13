@@ -1,60 +1,77 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}Run · RunTracker{% endblock %}
 {% block content %}
-<div class="row g-3">
-  <div class="col-lg-7 order-lg-2">
-    <div class="card overflow-hidden"><div id="live-map" class="map-box map-live"></div></div>
-  </div>
-  <div class="col-lg-5 order-lg-1">
-    <div class="card tracker-card mb-3"><div class="card-body text-center">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <span id="gps-badge" class="gps-status gps-status--searching" data-state="searching">
-          <span class="gps-status__dot"></span>
-          <i class="bi bi-crosshair"></i>
-          <span class="gps-status__label">Checking GPS</span>
-        </span>
-        <div class="d-flex align-items-center gap-2">
-          <span id="sync-badge" class="badge text-bg-light text-muted">Unsynced: 0</span>
-          <button id="btn-sync" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Sync run now"><i class="bi bi-arrow-repeat"></i> Sync</button>
-        </div>
-      </div>
-      <div class="tracker-time" id="t-time">0:00</div>
-      <div class="row g-2 mt-2">
-        <div class="col-4"><div class="metric"><span id="t-dist">0.00</span><small>km</small></div></div>
-        <div class="col-4"><div class="metric"><span id="t-pace">--</span><small>avg pace /km</small></div></div>
-        <div class="col-4"><div class="metric"><span id="t-speed">0.0</span><small>km/h now</small></div></div>
-        <div class="col-4"><div class="metric"><span id="t-avg">0.0</span><small>avg km/h</small></div></div>
-        <div class="col-4"><div class="metric"><span id="t-max">0.0</span><small>max km/h</small></div></div>
-        <div class="col-6"><div class="metric"><span id="t-calories">0</span><small>est. kcal</small></div></div>
-        <div class="col-6"><div class="metric"><span id="t-steps">0</span><small>est. steps</small></div></div>
-      </div>
+<div class="tracker-page">
+  <div class="tracker-layout">
+    <div class="tracker-stats-column scroll-reveal" data-reveal>
+      <section class="card tracker-card">
+        <div class="card-body tracker-card-body">
+          <div class="tracker-toolbar">
+            <span id="gps-badge" class="gps-status gps-status--searching" data-state="searching">
+              <span class="gps-status__dot"></span>
+              <i class="bi bi-crosshair"></i>
+              <span class="gps-status__label">Checking GPS</span>
+            </span>
+            <div class="tracker-sync">
+              <span id="sync-badge" class="tracker-sync-badge">Unsynced: 0</span>
+              <button id="btn-sync" class="tracker-sync-button" type="button" aria-label="Sync run now" title="Sync run now">
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+            </div>
+          </div>
+          <div class="tracker-hero">
+            <div class="tracker-hero-orb tracker-hero-orb-one"></div>
+            <div class="tracker-hero-orb tracker-hero-orb-two"></div>
+            <div class="tracker-hero-label"><span>LIVE SESSION</span><span class="tracker-live-dot"></span></div>
+            <div class="tracker-time" id="t-time">0:00</div>
+            <div class="tracker-distance"><span id="t-dist">0.00</span><small>km</small></div>
+          </div>
+          <div class="tracker-metrics">
+            <div class="metric"><span id="t-pace">--</span><small>Avg pace <b>/km</b></small></div>
+            <div class="metric"><span id="t-speed">0.0</span><small>Current speed <b>km/h</b></small></div>
+            <div class="metric"><span id="t-avg">0.0</span><small>Avg speed <b>km/h</b></small></div>
+            <div class="metric"><span id="t-max">0.0</span><small>Top speed <b>km/h</b></small></div>
+            <div class="metric"><span id="t-calories">0</span><small>Calories <b>kcal</b></small></div>
+            <div class="metric"><span id="t-steps">0</span><small>Steps <b>est.</b></small></div>
+          </div>
 
-      <div id="setup" class="text-start mt-3">
-        <input id="run-title" class="form-control mb-2" maxlength="120" placeholder="Title (optional) e.g. Morning run">
-        <div class="row g-2">
-          <div class="col-6"><select id="run-vis" class="form-select"><option value="private">Only me</option><option value="group">Share with group</option></select></div>
-          <div class="col-6"><select id="run-group" class="form-select" disabled>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% empty %}<option value="">No groups</option>{% endfor %}</select></div>
-        </div>
-      </div>
+          <div id="setup" class="tracker-setup">
+            <div class="tracker-section-heading"><span>Run details</span><i class="bi bi-sliders"></i></div>
+            <input id="run-title" class="form-control mb-2" maxlength="120" placeholder="Give this run a name (optional)">
+            <div class="row g-2">
+              <div class="col-6"><select id="run-vis" class="form-select"><option value="private">Only me</option><option value="group">Share with group</option></select></div>
+              <div class="col-6"><select id="run-group" class="form-select" disabled>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% empty %}<option value="">No groups</option>{% endfor %}</select></div>
+            </div>
+          </div>
 
-      <div id="notice" class="alert alert-warning small text-start mt-3 d-none"></div>
-
-      <div class="d-grid gap-2 mt-3" id="controls">
-        <button id="btn-start" class="btn btn-primary btn-lg"><i class="bi bi-play-fill"></i> Start running</button>
-        <div class="row g-2 d-none" id="row-active">
-          <div class="col-6"><button id="btn-pause" class="btn btn-warning btn-lg w-100"><i class="bi bi-pause-fill"></i> Pause</button></div>
-          <div class="col-6"><button id="btn-finish" class="btn btn-danger btn-lg w-100"><i class="bi bi-stop-fill"></i> Finish</button></div>
-        </div>
-        <div class="row g-2 d-none" id="row-paused">
-          <div class="col-6"><button id="btn-resume" class="btn btn-success btn-lg w-100"><i class="bi bi-play-fill"></i> Resume</button></div>
-          <div class="col-6"><button id="btn-finish2" class="btn btn-danger btn-lg w-100"><i class="bi bi-stop-fill"></i> Finish</button></div>
-        </div>
-        <button id="btn-discard" class="btn btn-link text-danger btn-sm d-none">Discard this run</button>
+          <div id="notice" class="alert alert-warning small text-start mt-3 d-none"></div>
+          <div class="tracker-controls" id="controls">
+            <button id="btn-start" class="btn btn-primary btn-lg tracker-start-button"><i class="bi bi-play-fill"></i> Start running</button>
+            <div class="row g-2 d-none" id="row-active">
+              <div class="col-6"><button id="btn-pause" class="btn btn-warning btn-lg w-100 tracker-action-button"><i class="bi bi-pause-fill"></i> Pause</button></div>
+              <div class="col-6"><button id="btn-finish" class="btn btn-danger btn-lg w-100 tracker-action-button"><i class="bi bi-stop-fill"></i> Finish</button></div>
+            </div>
+            <div class="row g-2 d-none" id="row-paused">
+              <div class="col-6"><button id="btn-resume" class="btn btn-success btn-lg w-100 tracker-action-button"><i class="bi bi-play-fill"></i> Resume</button></div>
+              <div class="col-6"><button id="btn-finish2" class="btn btn-danger btn-lg w-100 tracker-action-button"><i class="bi bi-stop-fill"></i> Finish</button></div>
+            </div>
+            <button id="btn-discard" class="btn btn-link text-danger btn-sm d-none">Discard this run</button>
+          </div>
+        </section>
       </div>
-    </div></div>
+    <div class="tracker-map-column scroll-reveal reveal-delay-1" data-reveal>
+      <section class="card tracker-map-card">
+        <div class="tracker-map-heading">
+          <div class="tracker-map-icon"><i class="bi bi-map"></i></div>
+          <div><strong>Route map</strong><small>Your path, as it happens</small></div>
+          <span id="tracker-map-state" class="tracker-map-tag" data-state="ready"><span></span><b id="tracker-map-state-label">READY</b></span>
+        </div>
+        <div class="map-box map-live" id="live-map"></div>
+      </section>
+    </div>
   </div>
 </div>
 <script id="tracker-config" type="application/json">{"api":"/api/v1/","routeUrl":"{% url 'running:list' %}","detailBase":"/run/activities/","gpsMaxAccuracy":{{ gps_max_accuracy_m }},"heightCm":{{ height_cm|default_if_none:"null" }},"weightKg":{{ weight_kg|default_if_none:"null" }},"active":{% if active %}{"id":"{{ active.id }}","status":"{{ active.status }}"}{% else %}null{% endif %}}</script>
 {% endblock %}
 {% block maps %}{% include "components/maps_loader.html" %}{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'js/tracker/ui.js' %}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/tracker/ui.js' %}?v=2"></script>{% endblock %}

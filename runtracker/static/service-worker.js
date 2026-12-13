@@ -1,4 +1,4 @@
-const CACHE_NAME = "speedx-shell-v2";
+const CACHE_NAME = "speedx-shell-v3";
 const PRECACHE_URLS = [
   "/static/css/app.css",
   "/static/js/app.js",

@@ -1,29 +1,82 @@
 {% extends "base.html" %}{% load fmt %}{% block title %}History · RunTracker{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Running history</h1>
-  <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
-    <label class="small text-muted">From</label>{{ form.date_from }}<label class="small text-muted">To</label>{{ form.date_to }}
-    <button class="btn btn-outline-primary btn-sm">Filter</button>{% if request.GET %}<a href="{% url 'running:list' %}" class="btn btn-link btn-sm">Clear</a>{% endif %}
-  </form>
+<div class="history-page">
+  <section class="history-hero scroll-reveal" data-reveal>
+    <div class="history-hero-copy">
+      <span class="history-eyebrow"><i class="bi bi-clock-history"></i> YOUR RUN ARCHIVE</span>
+      <h1>Running history</h1>
+      <p>Every run, route and personal milestone in one place.</p>
+    </div>
+    <div class="history-count-card">
+      <span class="history-count-icon"><i class="bi bi-activity"></i></span>
+      <strong>{{ page.paginator.count }}</strong>
+      <small>RUNS SAVED</small>
+    </div>
+  </section>
+
+  <section class="history-filter-card scroll-reveal reveal-delay-1" data-reveal aria-label="Filter runs by date">
+    <div class="history-filter-heading">
+      <span class="history-filter-icon"><i class="bi bi-sliders"></i></span>
+      <div><strong>Find a run</strong><small>Choose a date range</small></div>
+    </div>
+    <form method="get" class="history-filter-form">
+      <div class="history-filter-field">
+        <label for="{{ form.date_from.id_for_label }}">From</label>
+        {{ form.date_from }}
+      </div>
+      <div class="history-filter-field">
+        <label for="{{ form.date_to.id_for_label }}">To</label>
+        {{ form.date_to }}
+      </div>
+      <div class="history-filter-actions">
+        <button class="history-filter-submit" type="submit"><i class="bi bi-funnel"></i> Apply filter</button>
+        {% if request.GET %}<a href="{% url 'running:list' %}" class="history-filter-clear">Clear</a>{% endif %}
+      </div>
+    </form>
+  </section>
+
+  {% if page.object_list %}
+    <section class="history-list" aria-label="Your runs">
+      {% for a in page.object_list %}
+        <a class="history-activity-card scroll-reveal {% cycle '' 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' 'reveal-delay-5' %}" data-reveal href="{% url 'running:detail' a.id %}">
+          <span class="history-activity-icon"><i class="bi bi-signpost-2-fill"></i></span>
+          <span class="history-activity-main">
+            <span class="history-activity-title">
+              <strong>{{ a.title }}</strong>
+              <span class="history-visibility-badge">{{ a.get_visibility_display }}</span>
+            </span>
+            <small>{{ a.started_at|date:"D, j M Y · H:i" }}</small>
+          </span>
+          <span class="history-activity-stats">
+            <strong class="history-activity-distance">{{ a.distance_meters|km }} <small>km</small></strong>
+            <span class="history-activity-metrics">
+              <span><i class="bi bi-stopwatch"></i>{{ a.duration_seconds|hms }}</span>
+              <span><i class="bi bi-speedometer2"></i>{{ a.average_pace|pace }}/km</span>
+              <span><i class="bi bi-wind"></i>{{ a.average_speed|kmh }} km/h</span>
+            </span>
+          </span>
+          <i class="bi bi-chevron-right history-activity-chevron" aria-hidden="true"></i>
+        </a>
+      {% endfor %}
+    </section>
+
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="history-pagination" aria-label="Activity pages">
+        <ul class="pagination">
+          {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ qs }}&amp;page={{ page.previous_page_number }}"><i class="bi bi-arrow-left"></i> Previous</a></li>{% endif %}
+          <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+          {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ qs }}&amp;page={{ page.next_page_number }}">Next <i class="bi bi-arrow-right"></i></a></li>{% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  {% else %}
+    {% url 'running:tracker' as tracker_url %}
+    <section class="history-empty-card scroll-reveal" data-reveal>
+      <span class="history-empty-icon"><i class="bi bi-flag-fill"></i></span>
+      <h2>No runs found</h2>
+      <p>Finish a run and it will appear here.</p>
+      <a href="{{ tracker_url }}" class="history-empty-action"><i class="bi bi-play-fill"></i> Start a run</a>
+    </section>
+  {% endif %}
 </div>
-{% if page.object_list %}
-<div class="card"><div class="card-body">
-  {% for a in page.object_list %}
-  <a class="activity-row" href="{% url 'running:detail' a.id %}">
-    <div><strong>{{ a.title }}</strong>
-      <span class="badge text-bg-light">{{ a.get_visibility_display }}</span>
-      <div class="small text-muted">{{ a.started_at|date:"D, j M Y · H:i" }}</div></div>
-    <div class="text-end"><strong>{{ a.distance_meters|km }} km</strong><div class="small text-muted">{{ a.duration_seconds|hms }} · {{ a.average_pace|pace }}/km · {{ a.average_speed|kmh }} km/h</div></div>
-  </a>{% endfor %}
-</div></div>
-{% if page.paginator.num_pages > 1 %}
-<nav class="mt-3"><ul class="pagination justify-content-center">
-  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ qs }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
-  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
-  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ qs }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
-</ul></nav>{% endif %}
-{% else %}
-{% url 'running:tracker' as t %}{% include "components/empty_state.html" with icon="bi-clock-history" title="No runs found" text="Finish a run and it will appear here." href=t cta="Start a run" %}
-{% endif %}
 {% endblock %}
