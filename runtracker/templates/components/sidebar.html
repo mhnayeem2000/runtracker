@@ -1,0 +1,26 @@
+{% load static %}
+{% url 'dashboard:home' as u_home %}{% url 'running:tracker' as u_run %}{% url 'running:list' as u_list %}{% url 'running:routes' as u_routes %}{% url 'groups:list' as u_groups %}{% url 'achievements:list' as u_ach %}
+<aside class="app-sidebar d-none d-lg-flex flex-column">
+  <a class="brand" href="{{ u_home }}" aria-label="SpeedX home">
+    <img src="{% static 'images/speedx-wordmark.webp' %}" alt="SpeedX">
+  </a>
+  <div class="sidebar-caption">YOUR RUNNING COMPANION</div>
+  <nav class="nav flex-column mt-3">
+    <a class="nav-link {% if request.path == u_home %}active{% endif %}" href="{{ u_home }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="nav-link {% if request.path == u_run %}active{% endif %}" href="{{ u_run }}"><i class="bi bi-play-circle"></i> Start a run</a>
+    <a class="nav-link {% if request.path == u_list %}active{% endif %}" href="{{ u_list }}"><i class="bi bi-clock-history"></i> History</a>
+    <a class="nav-link {% if request.path == u_routes %}active{% endif %}" href="{{ u_routes }}"><i class="bi bi-map"></i> Routes</a>
+    <a class="nav-link {% if '/groups/' in request.path %}active{% endif %}" href="{{ u_groups }}"><i class="bi bi-people"></i> Groups</a>
+    <a class="nav-link {% if request.path == u_ach %}active{% endif %}" href="{{ u_ach }}"><i class="bi bi-trophy"></i> Achievements</a>
+    {% if user.is_superuser %}<a class="nav-link" href="{% url 'dashboard:platform' %}"><i class="bi bi-shield-lock"></i> Platform admin</a>{% endif %}
+  </nav>
+  <div class="sidebar-user mt-auto">
+    {% if user.profile.profile_picture %}
+      <img class="profile-avatar profile-avatar-photo" src="{{ user.profile.profile_picture.url }}" alt="">
+    {% else %}
+      <span class="profile-avatar">{{ user.username|first|upper }}</span>
+    {% endif %}
+    <span><small>SIGNED IN AS</small><strong>{{ user.username }}</strong></span>
+    <i class="bi bi-three-dots"></i>
+  </div>
+</aside>

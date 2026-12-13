@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load fmt %}{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><h1 class="h3 mb-0">{{ group.name }}</h1><p class="text-muted mb-0">{{ group.description }}</p></div>
+  <div class="d-flex gap-2">
+    {% if is_admin %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'groups:edit' group.id %}"><i class="bi bi-gear"></i> Manage</a>{% endif %}
+    <form method="post" action="{% url 'groups:leave' group.id %}" onsubmit="return confirm('Leave this group?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Leave</button></form>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-people" label="Members" value=stats.members %}</div>
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-signpost-split" label="Shared distance" value=stats.distance_m|km unit=" km" %}</div>
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-stopwatch" label="Shared time" value=stats.duration_s|hms %}</div>
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-hash" label="Shared runs" value=stats.runs %}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h6 mb-0">Leaderboard</h2>
+        <div class="btn-group btn-group-sm"><a class="btn btn-outline-primary {% if period == 'weekly' %}active{% endif %}" href="?period=weekly">This week</a><a class="btn btn-outline-primary {% if period == 'monthly' %}active{% endif %}" href="?period=monthly">This month</a></div></div>
+      <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>#</th><th>Runner</th><th class="text-end">Distance</th><th class="text-end">Runs</th><th class="text-end">Pace</th></tr></thead><tbody>
+      {% for r in board %}<tr><td><span class="rank rank-{{ r.rank }}">{{ r.rank }}</span></td><td>{{ r.user.username }}</td><td class="text-end">{{ r.distance_m|km }} km</td><td class="text-end">{{ r.runs }}</td><td class="text-end">{{ r.pace|pace }}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="small text-muted mt-2 mb-0">Only runs shared with this group count.</p>
+    </div></div>
+    {% for c in competitions %}<div class="card mb-3"><div class="card-body"><h2 class="h6">🏁 {{ c.c.name }} <small class="text-muted">{{ c.c.starts_on }} → {{ c.c.ends_on }} · {{ c.c.get_metric_display }}</small></h2>
+      {% for r in c.board %}<div class="d-flex justify-content-between py-1 border-bottom"><span>{{ r.rank }}. {{ r.user.username }}</span><strong>{% if c.c.metric == 'time' %}{{ r.duration_s|hms }}{% elif c.c.metric == 'runs' %}{{ r.runs }} runs{% else %}{{ r.distance_m|km }} km{% endif %}</strong></div>{% endfor %}</div></div>{% endfor %}
+    {% if is_admin %}<a class="btn btn-outline-primary btn-sm mb-3" href="{% url 'groups:competition_create' group.id %}"><i class="bi bi-flag"></i> New competition</a>{% endif %}
+    <div class="card"><div class="card-body"><h2 class="h6">Shared activity</h2>
+      {% for a in shared %}<a class="activity-row" href="{% url 'running:detail' a.id %}"><div><strong>{{ a.user.username }}</strong> · {{ a.title }}<div class="small text-muted">{{ a.started_at|date:"D j M · H:i" }}</div></div><div class="text-end"><strong>{{ a.distance_meters|km }} km</strong><div class="small text-muted">{{ a.duration_seconds|hms }}</div></div></a>
+      {% empty %}{% include "components/empty_state.html" with icon="bi-share" title="Nothing shared yet" text="Choose “Share with group” when starting a run or in a run's settings." %}{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body"><h2 class="h6">Members</h2>
+      {% for m in members %}<div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <div>{{ m.user.username }} {% if m.role == 'admin' %}<span class="badge text-bg-primary">admin</span>{% endif %}</div>
+        {% if is_admin and m.user_id != user.id %}<div class="d-flex gap-1">
+          {% if m.role != 'admin' %}<form method="post" action="{% url 'groups:promote_member' group.id m.user_id %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Make admin</button></form>{% endif %}
+          <form method="post" action="{% url 'groups:remove_member' group.id m.user_id %}" onsubmit="return confirm('Remove this member?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form></div>{% endif %}
+      </div>{% endfor %}</div></div>
+    {% if is_admin %}<div class="card"><div class="card-body"><h2 class="h6">Invite by email</h2>
+      <form method="post" action="{% url 'groups:invite' group.id %}" class="d-flex gap-2">{% csrf_token %}<input type="email" name="email" class="form-control" placeholder="family@example.com" required><button class="btn btn-primary">Send</button></form>
+      {% for p in pending %}<div class="small text-muted mt-2">Pending: {{ p.email }} (expires {{ p.expires_at|date:"j M" }})</div>{% endfor %}</div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

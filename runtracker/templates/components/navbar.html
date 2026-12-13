@@ -1,0 +1,31 @@
+{% load static %}
+<header class="app-topbar">
+  <a class="brand d-lg-none" href="{% url 'dashboard:home' %}" aria-label="SpeedX home">
+    <img src="{% static 'images/speedx-wordmark.webp' %}" alt="SpeedX">
+  </a>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <button id="install-app" class="app-install-btn" type="button" aria-label="Install SpeedX" hidden>
+      <i class="bi bi-download"></i><span>Install</span>
+    </button>
+    <a class="topbar-icon position-relative" href="{% url 'notifications:list' %}" aria-label="Notifications">
+      <i class="bi bi-bell"></i>
+      {% if unread_count %}<span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle">{{ unread_count }}</span>{% endif %}
+    </a>
+    <div class="dropdown">
+      <button class="profile-menu dropdown-toggle" data-bs-toggle="dropdown" aria-label="Open profile menu">
+        {% if user.profile.profile_picture %}
+          <img class="profile-avatar profile-avatar-photo" src="{{ user.profile.profile_picture.url }}" alt="">
+        {% else %}
+          <span class="profile-avatar">{{ user.username|first|upper }}</span>
+        {% endif %}
+        <span class="profile-name">{{ user.username }}</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile &amp; privacy</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">Change password</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit">Log out</button></form></li>
+      </ul>
+    </div>
+  </div>
+</header>

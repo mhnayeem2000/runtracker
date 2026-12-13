@@ -1,0 +1,10 @@
+<div class="card auth-card"><div class="card-body p-4">
+{% if not inv %}<h1 class="h4">Invitation not found</h1><p>This link is invalid.</p>
+{% elif inv.status != 'pending' %}<h1 class="h4">Invitation {{ inv.status }}</h1><p>This invitation can no longer be used.</p>
+{% else %}
+  <h1 class="h4">Join “{{ inv.group.name }}”</h1><p>{{ inv.invited_by.username }} invited you to this running group.</p>
+  {% if mismatch %}<div class="alert alert-warning small">This invitation was sent to a different email address than your account's. Log in with the invited email to accept.</div>{% endif %}
+  <form method="post" class="d-flex gap-2">{% csrf_token %}
+    <button name="action" value="accept" class="btn btn-primary" {% if mismatch %}disabled{% endif %}>Accept</button>
+    <button name="action" value="reject" class="btn btn-outline-secondary" {% if mismatch %}disabled{% endif %}>Decline</button></form>
+{% endif %}</div></div>

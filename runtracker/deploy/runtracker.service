@@ -1,0 +1,16 @@
+[Unit]
+Description=RunTracker (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=runtracker
+Group=www-data
+RuntimeDirectory=runtracker
+WorkingDirectory=/srv/runtracker
+EnvironmentFile=/srv/runtracker/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/runtracker/venv/bin/gunicorn config.wsgi:application -c deploy/gunicorn.conf.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

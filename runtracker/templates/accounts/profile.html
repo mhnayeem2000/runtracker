@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Profile · RunTracker{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Profile &amp; privacy</h1>
+<form method="post" enctype="multipart/form-data" class="row g-3" novalidate>{% csrf_token %}
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h2 class="h6 text-uppercase text-muted">Account</h2>
+    {% include "components/form_fields.html" with form=uform %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h2 class="h6 text-uppercase text-muted">Running profile</h2>
+    {% if user.profile.profile_picture %}<img src="{{ user.profile.profile_picture.url }}" class="avatar mb-3" alt="avatar">{% endif %}
+    {% include "components/form_fields.html" with form=pform %}
+    <div class="form-text mb-2">The privacy zone hides the first and last N metres of your routes from other people (e.g. your home).</div>
+  </div></div></div>
+  <div class="col-12"><button class="btn btn-primary" type="submit">Save changes</button></div>
+</form>
+{% endblock %}

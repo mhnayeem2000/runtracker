@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load fmt %}{% block title %}Achievements{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Achievements</h1>
+{% if not items %}{% include "components/empty_state.html" with icon="bi-trophy" title="No achievements defined" text="Run: python manage.py seed_achievements" %}{% endif %}
+<div class="row g-3">{% for i in items %}
+  <div class="col-6 col-md-4 col-xl-3"><div class="card h-100 text-center achievement {% if not i.earned_at %}locked{% endif %}"><div class="card-body">
+    <i class="bi {{ i.a.icon }} display-5"></i><h2 class="h6 mt-2">{{ i.a.name }}</h2><p class="small text-muted mb-1">{{ i.a.description }}</p>
+    {% if i.earned_at %}<span class="badge text-bg-success">Earned {{ i.earned_at|date:"j M Y" }}</span>{% else %}<span class="badge text-bg-secondary">Locked</span>{% endif %}
+  </div></div></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Platform admin{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Platform statistics</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-people" label="Users" value=stats.users %}</div>
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-person-check" label="Active users" value=stats.active_users %}</div>
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-diagram-3" label="Groups" value=stats.groups %}</div>
+  <div class="col-6 col-md-3">{% include "components/stat_card.html" with icon="bi-signpost-split" label="Distance" value=stats.distance_km unit=" km" %}</div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for u in users %}<tr>
+    <td>{{ u.username }}{% if u.is_superuser %} <span class="badge text-bg-dark">admin</span>{% endif %}</td><td>{{ u.email }}</td><td>{{ u.date_joined|date:"j M Y" }}</td>
+    <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-danger">Suspended</span>{% endif %}</td>
+    <td class="text-end">{% if u.pk != user.pk %}<form method="post" action="{% url 'dashboard:toggle_user' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-{% if u.is_active %}danger{% else %}success{% endif %}">{% if u.is_active %}Suspend{% else %}Activate{% endif %}</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div></div>
+<p class="small text-muted mt-3">Raw GPS coordinates are deliberately not available in this admin area.</p>
+{% endblock %}

@@ -1,0 +1,7 @@
+<nav class="bottom-nav d-lg-none">
+  <a href="{% url 'dashboard:home' %}" class="{% if request.path == '/' %}active{% endif %}"><i class="bi bi-speedometer2"></i><span>Home</span></a>
+  <a href="{% url 'running:list' %}" class="{% if request.path == '/run/activities/' %}active{% endif %}"><i class="bi bi-clock-history"></i><span>History</span></a>
+  <a href="{% url 'running:tracker' %}" class="bottom-nav-start" aria-label="Start a run"><i class="bi bi-play-fill"></i><span>Run</span></a>
+  <a href="{% url 'groups:list' %}" class="{% if '/groups/' in request.path %}active{% endif %}"><i class="bi bi-people"></i><span>Groups</span></a>
+  <a href="{% url 'accounts:profile' %}" class="{% if '/accounts/profile' in request.path %}active{% endif %}"><i class="bi bi-person"></i><span>Me</span></a>
+</nav>
