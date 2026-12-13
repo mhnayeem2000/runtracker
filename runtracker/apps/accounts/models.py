@@ -10,6 +10,8 @@ class UserProfile(models.Model):
     profile_picture = models.ImageField(upload_to="avatars/", blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
+    height_cm = models.PositiveSmallIntegerField("Height (cm)", null=True, blank=True)
+    weight_kg = models.DecimalField("Weight (kg)", max_digits=5, decimal_places=1, null=True, blank=True)
     bio = models.TextField(max_length=500, blank=True)
     preferred_unit = models.CharField(max_length=2, choices=UNIT_CHOICES, default="km")
     # Privacy zone: hide the first/last N metres of routes shown to OTHER users.

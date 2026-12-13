@@ -1,3 +1,4 @@
+{% load static %}
 <nav class="bottom-nav d-lg-none">
   <a href="{% url 'dashboard:home' %}" class="{% if request.path == '/' %}active{% endif %}"><i class="bi bi-speedometer2"></i><span>Home</span></a>
   <a href="{% url 'running:list' %}" class="{% if request.path == '/run/activities/' %}active{% endif %}"><i class="bi bi-clock-history"></i><span>History</span></a>

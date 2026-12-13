@@ -7,9 +7,16 @@
   </div>
   <div class="col-lg-5 order-lg-1">
     <div class="card tracker-card mb-3"><div class="card-body text-center">
-      <div class="d-flex justify-content-between small mb-2">
-        <span id="gps-badge" class="badge text-bg-secondary"><i class="bi bi-crosshair"></i> GPS: waiting</span>
-        <span id="sync-badge" class="badge text-bg-light text-muted">Unsynced: 0</span>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span id="gps-badge" class="gps-status gps-status--searching" data-state="searching">
+          <span class="gps-status__dot"></span>
+          <i class="bi bi-crosshair"></i>
+          <span class="gps-status__label">Checking GPS</span>
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <span id="sync-badge" class="badge text-bg-light text-muted">Unsynced: 0</span>
+          <button id="btn-sync" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Sync run now"><i class="bi bi-arrow-repeat"></i> Sync</button>
+        </div>
       </div>
       <div class="tracker-time" id="t-time">0:00</div>
       <div class="row g-2 mt-2">
@@ -18,11 +25,8 @@
         <div class="col-4"><div class="metric"><span id="t-speed">0.0</span><small>km/h now</small></div></div>
         <div class="col-4"><div class="metric"><span id="t-avg">0.0</span><small>avg km/h</small></div></div>
         <div class="col-4"><div class="metric"><span id="t-max">0.0</span><small>max km/h</small></div></div>
-        <div class="col-4"><div class="metric"><span id="t-acc">--</span><small>GPS accuracy</small></div></div>
-      </div>
-      <div class="small text-muted mt-2" id="t-coords">Lat/Lng: --</div>
-      <div id="gps-guidance" class="gps-guidance mt-2" role="status" aria-live="polite">
-        <i class="bi bi-crosshair"></i><span>Waiting for a precise GPS fix. Keep location enabled and stay outdoors.</span>
+        <div class="col-6"><div class="metric"><span id="t-calories">0</span><small>est. kcal</small></div></div>
+        <div class="col-6"><div class="metric"><span id="t-steps">0</span><small>est. steps</small></div></div>
       </div>
 
       <div id="setup" class="text-start mt-3">
@@ -50,7 +54,7 @@
     </div></div>
   </div>
 </div>
-<script id="tracker-config" type="application/json">{"api":"/api/v1/","routeUrl":"{% url 'running:list' %}","detailBase":"/run/activities/","gpsMaxAccuracy":{{ gps_max_accuracy_m }},"active":{% if active %}{"id":"{{ active.id }}","status":"{{ active.status }}"}{% else %}null{% endif %}}</script>
+<script id="tracker-config" type="application/json">{"api":"/api/v1/","routeUrl":"{% url 'running:list' %}","detailBase":"/run/activities/","gpsMaxAccuracy":{{ gps_max_accuracy_m }},"heightCm":{{ height_cm|default_if_none:"null" }},"weightKg":{{ weight_kg|default_if_none:"null" }},"active":{% if active %}{"id":"{{ active.id }}","status":"{{ active.status }}"}{% else %}null{% endif %}}</script>
 {% endblock %}
 {% block maps %}{% include "components/maps_loader.html" %}{% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/tracker/ui.js' %}"></script>{% endblock %}

@@ -79,14 +79,30 @@ class VisibilityTests(TestCase):
         self.api.force_authenticate(self.friend)
         r = self.api.get(url)
         self.assertEqual(r.status_code, 200)
+        self.assertIn("segments", r.json())
+        self.assertIn("fastest_point", r.json())
+
+    def test_route_fastest_point_is_part_of_visible_route(self):
+        self.api.force_authenticate(self.owner)
+        data = self.api.get(f"/api/v1/activities/{self.run.id}/route/").json()
+        peak = data["fastest_point"]
+        self.assertIsNotNone(peak)
+        self.assertGreater(peak["speed_mps"], 0)
+        self.assertTrue(any([peak["lat"], peak["lon"]] == point
+                            for segment in data["segments"] for point in segment))
 
     def test_privacy_zone_trims_for_others_not_owner(self):
         url = f"/api/v1/activities/{self.run.id}/route/"
         self.api.force_authenticate(self.owner)
         own = sum(len(s) for s in self.api.get(url).json()["segments"])
         self.api.force_authenticate(self.friend)
-        other = sum(len(s) for s in self.api.get(url).json()["segments"])
+        visible_route = self.api.get(url).json()
+        other = sum(len(s) for s in visible_route["segments"])
         self.assertLess(other, own)
+        peak = visible_route["fastest_point"]
+        if peak:
+            self.assertTrue(any([peak["lat"], peak["lon"]] == point
+                                for segment in visible_route["segments"] for point in segment))
 
     def test_others_cannot_modify_or_delete_or_post_points(self):
         self.api.force_authenticate(self.friend)
@@ -98,11 +114,32 @@ class VisibilityTests(TestCase):
         self.client.force_login(self.friend)
         self.assertEqual(self.client.get(f"/run/activities/{self.run.id}/export.gpx").status_code, 404)
         self.client.force_login(self.owner)
-        self.assertEqual(self.client.get(f"/run/activities/{self.run.id}/export.gpx").status_code, 200)
+        response = self.client.get(f"/run/activities/{self.run.id}/export.gpx")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.count(b"<trkpt "), 60)
+
+    def test_gpx_export_omits_low_accuracy_points(self):
+        GPSPoint.objects.create(
+            activity=self.run, seq=60, segment=0, latitude=23.82, longitude=90.40,
+            accuracy=500, recorded_at=timezone.now() - timedelta(minutes=1))
+        self.client.force_login(self.owner)
+        response = self.client.get(f"/run/activities/{self.run.id}/export.gpx")
+        self.assertEqual(response.content.count(b"<trkpt "), 60)
 
     def test_detail_page_404_for_stranger(self):
         self.client.force_login(self.stranger)
         self.assertEqual(self.client.get(f"/run/activities/{self.run.id}/").status_code, 404)
+
+    def test_owner_detail_estimates_use_profile_height_and_weight(self):
+        self.owner.profile.height_cm = 170
+        self.owner.profile.weight_kg = "70.0"
+        self.owner.profile.save()
+        self.run.distance_meters = 1500
+        self.run.save()
+        self.client.force_login(self.owner)
+        response = self.client.get(f"/run/activities/{self.run.id}/")
+        self.assertContains(response, "105")
+        self.assertContains(response, "1357")
 
     def test_cannot_share_to_foreign_group_via_api(self):
         self.api.force_authenticate(self.owner)

@@ -21,7 +21,7 @@
         <span class="profile-name">{{ user.username }}</span>
       </button>
       <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile &amp; privacy</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile &amp; privacy</a></li>
         <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">Change password</a></li>
         <li><hr class="dropdown-divider"></li>
         <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit">Log out</button></form></li>

@@ -33,7 +33,11 @@ export class Tracker extends EventTarget {
     if (!this.activityId) return;
     await idb.setMeta(SESSION_KEY, {
       activityId: this.activityId, seq: this.seq, segment: this.segment, distance: this.distance,
-      maxSpeed: this.maxSpeed, activeMs: this.activeMs, state: this.state, pendingFinish: this.pendingFinish,
+      maxSpeed: this.maxSpeed,
+      activeMs: this.state === "recording" && this.lastTick
+        ? this.activeMs + performance.now() - this.lastTick
+        : this.activeMs,
+      state: this.state, pendingFinish: this.pendingFinish,
     });
   }
 
@@ -114,6 +118,11 @@ export class Tracker extends EventTarget {
     return ok;
   }
 
+  async syncNow() {
+    if (this.state === "finishing") return this._finalize();
+    return this._flush();
+  }
+
   pause() {
     if (this.state !== "recording") return;
     this.activeMs += performance.now() - this.lastTick; this.lastTick = null;
@@ -183,13 +192,26 @@ export class Tracker extends EventTarget {
       return "none";
     }
     if (s && s.activityId === serverActive.id) {
-      Object.assign(this, { activityId: s.activityId, seq: s.seq, segment: s.segment, distance: s.distance, maxSpeed: s.maxSpeed, activeMs: s.activeMs, pendingFinish: !!s.pendingFinish });
+      Object.assign(this, {
+        activityId: s.activityId, seq: s.seq, segment: s.segment, distance: s.distance,
+        maxSpeed: s.maxSpeed, activeMs: s.activeMs, pendingFinish: !!s.pendingFinish,
+      });
       this._startTimers();
       if (this.pendingFinish) { this._setState("finishing"); this._finalize(); return "finishing"; }
-      this._setState("paused");
+      if (serverActive.status === "recording") {
+        this.segment = Math.max(this.segment, Number(serverActive.current_segment) || 0) + 1;
+        this.lastAccepted = null; this.lastStoredAt = 0;
+        this.lastTick = performance.now();
+        this._setState("recording");
+        await this._persist();
+        this._beginWatch(); this._requestWakeLock();
+      } else {
+        this.lastTick = null;
+        this._setState("paused");
+      }
       this.emit("restored", {});
       this._flush();
-      return "paused";
+      return this.state;
     }
     this.activityId = serverActive.id;
     this.emit("orphan", { id: serverActive.id });
@@ -207,9 +229,23 @@ export class Tracker extends EventTarget {
     if (this.state === "finishing") { clearTimeout(this._retryTimer); this._finalize(); } else if (this.activityId) this._flush();
   }
   _onVisibility() {
+    if (document.visibilityState === "hidden") {
+      this._releaseWakeLock();
+      return;
+    }
     if (document.visibilityState === "visible" && this.state === "recording") {
+      const gap = this.lastFixAt && Date.now() - this.lastFixAt > CFG.staleMs;
+      if (gap) {
+        this.segment += 1;
+        this.lastAccepted = null;
+        this.lastStoredAt = 0;
+        this.gapWarned = true;
+        this._persist();
+      }
+      this._beginWatch();
+      this._startTimers();
       this._requestWakeLock();
-      if (this.lastFixAt && Date.now() - this.lastFixAt > CFG.staleMs) this.emit("gap", { seconds: Math.round((Date.now() - this.lastFixAt) / 1000) });
+      if (gap) this.emit("gap", { seconds: Math.round((Date.now() - this.lastFixAt) / 1000) });
     }
   }
   async _requestWakeLock() {

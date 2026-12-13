@@ -93,7 +93,7 @@ class PointsIngest(APIView):
 class RouteView(APIView):
     def get(self, request, pk):
         a = selectors.get_visible_activity(request.user, pk)  # privacy enforced here
-        return Response({"id": str(a.id), "segments": selectors.route_segments(a, request.user)})
+        return Response({"id": str(a.id), **selectors.route_data(a, request.user)})
 
 
 class MyRoutesView(APIView):

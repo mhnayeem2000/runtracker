@@ -42,8 +42,20 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ("profile_picture", "date_of_birth", "gender", "bio", "preferred_unit",
-                  "hide_start_end", "privacy_zone_meters")
+                  "height_cm", "weight_kg", "hide_start_end", "privacy_zone_meters")
         widgets = {"bio": forms.Textarea(attrs={"rows": 3})}
+
+    def clean_height_cm(self):
+        value = self.cleaned_data["height_cm"]
+        if value is not None and not 100 <= value <= 250:
+            raise forms.ValidationError("Enter a height between 100 and 250 cm.")
+        return value
+
+    def clean_weight_kg(self):
+        value = self.cleaned_data["weight_kg"]
+        if value is not None and not 20 <= value <= 400:
+            raise forms.ValidationError("Enter a weight between 20 and 400 kg.")
+        return value
 
     def clean_privacy_zone_meters(self):
         v = self.cleaned_data["privacy_zone_meters"]

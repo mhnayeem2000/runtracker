@@ -9,6 +9,9 @@ from django.test import TestCase
 class TrackerPageTests(TestCase):
     def test_tracker_page_embeds_valid_config_json(self):
         user = get_user_model().objects.create_user("tracker", password="long-password-123")
+        user.profile.height_cm = 168
+        user.profile.weight_kg = "61.5"
+        user.profile.save()
         self.client.force_login(user)
 
         response = self.client.get("/run/")
@@ -25,4 +28,26 @@ class TrackerPageTests(TestCase):
         self.assertIsNone(config["active"])
         self.assertEqual(config["api"], "/api/v1/")
         self.assertEqual(config["gpsMaxAccuracy"], settings.GPS_MAX_ACCURACY_M)
-        self.assertContains(response, 'id="gps-guidance"')
+        self.assertEqual(config["heightCm"], 168)
+        self.assertEqual(config["weightKg"], 61.5)
+        self.assertNotContains(response, "gps-guidance")
+        self.assertNotContains(response, "Lat/Lng")
+        self.assertNotContains(response, "Precise Location")
+        self.assertNotContains(response, "Keep this page visible")
+        self.assertContains(response, 'id="btn-sync"')
+        self.assertContains(response, 'id="t-calories"')
+        self.assertContains(response, 'id="t-steps"')
+
+    def test_tracker_config_uses_null_for_unset_measurements(self):
+        user = get_user_model().objects.create_user("tracker-empty", password="long-password-123")
+        self.client.force_login(user)
+        response = self.client.get("/run/")
+        match = re.search(
+            rb'<script id="tracker-config" type="application/json">(.*?)</script>',
+            response.content,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(match)
+        config = json.loads(match.group(1))
+        self.assertIsNone(config["heightCm"])
+        self.assertIsNone(config["weightKg"])

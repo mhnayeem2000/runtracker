@@ -9,6 +9,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.accounts.services import sanitize_image
+from apps.accounts.forms import ProfileForm
 
 User = get_user_model()
 
@@ -57,7 +58,58 @@ class AccountTests(TestCase):
     def test_profile_page_and_update(self):
         u = User.objects.create_user("p", "p@x.com", "pw-long-enough-1")
         self.client.force_login(u)
-        self.assertEqual(self.client.get(reverse("accounts:profile")).status_code, 200)
+        page = self.client.get(reverse("accounts:profile"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'bi bi-person"></i> Profile &amp; privacy')
+        response = self.client.post(reverse("accounts:profile"), {
+            "first_name": "", "last_name": "", "email": "p@x.com",
+            "date_of_birth": "", "gender": "", "bio": "", "preferred_unit": "km",
+            "height_cm": "170", "weight_kg": "65.5",
+            "hide_start_end": "on", "privacy_zone_meters": "200",
+        })
+        self.assertRedirects(response, reverse("accounts:profile"))
+        u.profile.refresh_from_db()
+        self.assertEqual(u.profile.height_cm, 170)
+        self.assertEqual(str(u.profile.weight_kg), "65.5")
+
+    def test_profile_saves_height_and_weight(self):
+        u = User.objects.create_user("measurements", "m@x.com", "pw-long-enough-1")
+        form = ProfileForm(
+            data={
+                "date_of_birth": "",
+                "gender": "",
+                "bio": "",
+                "preferred_unit": "km",
+                "height_cm": "172",
+                "weight_kg": "68.5",
+                "hide_start_end": "on",
+                "privacy_zone_meters": "200",
+            },
+            instance=u.profile,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        profile = form.save()
+        self.assertEqual(profile.height_cm, 172)
+        self.assertEqual(str(profile.weight_kg), "68.5")
+
+    def test_profile_rejects_unreasonable_height_and_weight(self):
+        u = User.objects.create_user("measurements", "m@x.com", "pw-long-enough-1")
+        form = ProfileForm(
+            data={
+                "date_of_birth": "",
+                "gender": "",
+                "bio": "",
+                "preferred_unit": "km",
+                "height_cm": "251",
+                "weight_kg": "401",
+                "hide_start_end": "on",
+                "privacy_zone_meters": "200",
+            },
+            instance=u.profile,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("height_cm", form.errors)
+        self.assertIn("weight_kg", form.errors)
 
 
 class ImageTests(TestCase):

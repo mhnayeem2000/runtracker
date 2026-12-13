@@ -85,7 +85,7 @@ export async function createLiveMap(el) {
 }
 
 /** Draw static segments, start/finish markers, fit bounds. segments = [[[lat,lng],...],...] */
-export async function drawRoute(el, segments) {
+export async function drawRoute(el, segments, fastestPoint = null) {
   const map = createMap(el, 14);
   const bounds = L.latLngBounds([]);
   let first = null, last = null;
@@ -100,6 +100,14 @@ export async function drawRoute(el, segments) {
   if (!first) { placeholder(el, "No GPS route recorded for this activity."); return; }
   pin(map, first, "#2e9e4f", "Start");
   pin(map, last, "#d93025", "Finish");
+  if (fastestPoint) {
+    const peak = pin(map, [fastestPoint.lat, fastestPoint.lon], "#6f42c1", "Fastest point");
+    peak.bindPopup(
+      `<strong>Fastest point</strong><br>${(fastestPoint.speed_mps * 3.6).toFixed(1)} km/h<br>` +
+      `${fastestPoint.lat.toFixed(5)}, ${fastestPoint.lon.toFixed(5)}<br>` +
+      `${new Date(fastestPoint.recorded_at * 1000).toLocaleTimeString()}`
+    );
+  }
   if (bounds.getSouthWest().equals(bounds.getNorthEast())) map.setView(first, 16);
   else map.fitBounds(bounds, { padding: [48, 48] });
 }

@@ -18,6 +18,10 @@
     <div class="col-6">{% include "components/stat_card.html" with icon="bi-speedometer" label="Avg pace" value=activity.average_pace|pace unit=" /km" %}</div>
     <div class="col-6">{% include "components/stat_card.html" with icon="bi-wind" label="Avg speed" value=activity.average_speed|kmh unit=" km/h" %}</div>
     <div class="col-12">{% include "components/stat_card.html" with icon="bi-lightning" label="Max speed" value=activity.max_speed|kmh unit=" km/h" %}</div>
+    {% if is_owner %}
+    <div class="col-6">{% include "components/stat_card.html" with icon="bi-fire" label="Est. calories" value=estimated_calories|default_if_none:"--" unit=" kcal" %}</div>
+    <div class="col-6">{% include "components/stat_card.html" with icon="bi-footprints" label="Est. steps" value=estimated_steps|default_if_none:"--" %}</div>
+    {% endif %}
   </div></div>
 </div>
 {% if is_owner %}

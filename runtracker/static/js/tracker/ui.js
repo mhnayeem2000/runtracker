@@ -10,8 +10,9 @@ let live = null, previewWatch = null;
 
 const els = {
   time: $("t-time"), dist: $("t-dist"), pace: $("t-pace"), speed: $("t-speed"), avg: $("t-avg"), max: $("t-max"),
-  acc: $("t-acc"), coords: $("t-coords"), gps: $("gps-badge"), gpsGuidance: $("gps-guidance"),
-  sync: $("sync-badge"), notice: $("notice"),
+  calories: $("t-calories"), steps: $("t-steps"),
+  gps: $("gps-badge"), gpsLabel: $("gps-badge").querySelector(".gps-status__label"),
+  sync: $("sync-badge"), syncButton: $("btn-sync"), notice: $("notice"),
   setup: $("setup"), start: $("btn-start"), rowActive: $("row-active"), rowPaused: $("row-paused"), discard: $("btn-discard"),
 };
 let curSpeed = 0;
@@ -22,14 +23,24 @@ function notice(html, kind = "warning") {
 }
 function clearNotice() { els.notice.classList.add("d-none"); }
 
+function setGpsStatus(state, label) {
+  els.gps.className = `gps-status gps-status--${state}`;
+  els.gps.dataset.state = state;
+  els.gpsLabel.textContent = label;
+}
+
 function renderStats() {
   const sec = tracker.elapsedSec, km = tracker.distance / 1000;
+  const heightM = Number(cfg.heightCm) / 100;
+  const weightKg = Number(cfg.weightKg);
   els.time.textContent = fmtDuration(sec);
   els.dist.textContent = km.toFixed(2);
   els.pace.textContent = km > 0.02 ? fmtPace(sec / km) : "--";
   els.avg.textContent = sec > 0 ? ((tracker.distance / sec) * 3.6).toFixed(1) : "0.0";
   els.max.textContent = (tracker.maxSpeed * 3.6).toFixed(1);
   els.speed.textContent = (curSpeed * 3.6).toFixed(1);
+  els.calories.textContent = weightKg > 0 ? Math.round(km * weightKg) : "--";
+  els.steps.textContent = heightM > 0 ? Math.round(tracker.distance / (heightM * 0.65)) : "--";
 }
 
 function renderState() {
@@ -40,10 +51,6 @@ function renderState() {
   els.rowPaused.classList.toggle("d-none", s !== "paused");
   els.discard.classList.toggle("d-none", s !== "paused");
   renderStats();
-}
-
-function formatAccuracy(accuracy) {
-  return accuracy >= 1000 ? `${(accuracy / 1000).toFixed(1)} km` : `${Math.round(accuracy)} m`;
 }
 
 function stopGPSPreview() {
@@ -82,39 +89,25 @@ tracker.addEventListener("state", () => {
 tracker.addEventListener("tick", renderStats);
 tracker.addEventListener("fix", (e) => {
   const { lat, lon, accuracy, speed } = e.detail;
-  els.acc.textContent = `±${formatAccuracy(accuracy)}`;
-  els.coords.textContent = `Lat/Lng: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
   if (Number.isFinite(speed) && speed >= 0) curSpeed = speed;
-  const quality = accuracy >= 1000 ? "approximate"
-    : accuracy <= Math.min(5, cfg.gpsMaxAccuracy / 2) ? "excellent"
-      : accuracy <= Math.min(10, cfg.gpsMaxAccuracy) ? "good"
-        : accuracy <= cfg.gpsMaxAccuracy ? "fair"
-          : accuracy <= cfg.gpsMaxAccuracy * 1.75 ? "weak" : "poor";
-  const badge = quality === "excellent" || quality === "good" ? "success"
-    : quality === "fair" || quality === "weak" ? "warning" : "danger";
-  els.gps.className = `badge text-bg-${badge}`;
-  els.gps.innerHTML = `<i class="bi bi-crosshair"></i> GPS: ${quality} (±${formatAccuracy(accuracy)})`;
-  if (accuracy > cfg.gpsMaxAccuracy) {
-    els.gpsGuidance.className = "gps-guidance mt-2";
-    els.gpsGuidance.querySelector("span").textContent = accuracy >= 1000
-      ? `Your device is reporting an approximate location (±${formatAccuracy(accuracy)}), likely from network location rather than GPS. Turn on Location Services and Precise Location for this site, move outdoors, and wait. Run points are saved only at ±${cfg.gpsMaxAccuracy} m or better.`
-      : `GPS is not precise enough yet. Stay outdoors with this page open; run points are saved only at ±${cfg.gpsMaxAccuracy} m or better.`;
-  } else {
-    els.gpsGuidance.className = "gps-guidance gps-guidance-ready mt-2 d-none";
-  }
+  const usable = accuracy <= cfg.gpsMaxAccuracy;
+  setGpsStatus(usable ? "ready" : "weak", usable ? "GPS ready" : "GPS weak");
   if (live && accuracy <= cfg.gpsMaxAccuracy) live.setCurrent(lat, lon);
   if (tracker.state !== "recording") curSpeed = 0;
 });
 tracker.addEventListener("point", (e) => { if (live) live.addPoint(e.detail.lat, e.detail.lon, e.detail.newSegment); });
 tracker.addEventListener("badaccuracy", () => { /* ignored fix; badge already shows weak signal */ });
-tracker.addEventListener("gap", (e) => notice(`<i class="bi bi-exclamation-triangle"></i> No GPS update for ${e.detail.seconds}s. The browser may have throttled tracking because the page was in the background. Keep this tab visible. Distance during the gap is not counted.`));
-tracker.addEventListener("gpserror", (e) => notice(e.detail.code === 1
-  ? "Location permission was denied. Allow precise location access for this site in your browser and device settings."
-  : e.detail.code === 2
-    ? "Your device could not determine a location. Turn on Location Services and try outdoors."
-    : e.detail.code === 3
-      ? "Still waiting for a GPS fix. Keep the tracker open outdoors; low-accuracy points are not recorded."
-      : `GPS problem: ${e.detail.message}`, "danger"));
+tracker.addEventListener("gap", (e) => notice(`<i class="bi bi-exclamation-triangle"></i> GPS paused for ${e.detail.seconds}s. Tracking restarted; distance during the gap was not counted.`));
+tracker.addEventListener("gpserror", (e) => {
+  setGpsStatus("error", "GPS unavailable");
+  notice(e.detail.code === 1
+    ? "Location permission was denied. Allow precise location access for this site in your browser and device settings."
+    : e.detail.code === 2
+      ? "Your device could not determine a location. Turn on Location Services and try outdoors."
+      : e.detail.code === 3
+        ? "Still waiting for a GPS fix. Keep the tracker open outdoors; low-accuracy points are not recorded."
+        : `GPS problem: ${e.detail.message}`, "danger");
+});
 tracker.addEventListener("sync", (e) => {
   els.sync.textContent = e.detail.ok ? `Synced${e.detail.pending ? ` (${e.detail.pending} left)` : ""}` : `Offline · ${e.detail.pending} saved on device`;
   els.sync.className = `badge ${e.detail.ok ? "text-bg-light text-muted" : "text-bg-warning"}`;
@@ -124,7 +117,9 @@ tracker.addEventListener("finished", (e) => {
   window.showToast && window.showToast("Run saved!", "success");
   window.location.href = cfg.detailBase + e.detail.activity.id + "/";
 });
-tracker.addEventListener("restored", () => notice("We restored your unfinished run. Tap <strong>Resume</strong> to continue (the time while the page was closed is not counted), or <strong>Finish</strong> to save it.", "info"));
+tracker.addEventListener("restored", () => notice(tracker.state === "recording"
+  ? "Run restored and GPS tracking restarted."
+  : "Run restored. Tap <strong>Resume</strong> to continue or <strong>Finish</strong> to save it.", "info"));
 tracker.addEventListener("orphan", (e) => {
   els.setup.classList.add("d-none"); els.start.classList.add("d-none");
   notice(`You have an unfinished run from another device or browser. <div class="mt-2 d-flex gap-2"><button class="btn btn-sm btn-primary" id="o-fin">Finish &amp; save it</button><button class="btn btn-sm btn-outline-danger" id="o-dis">Discard it</button></div>`, "warning");
@@ -147,6 +142,11 @@ els.start.addEventListener("click", async () => {
 });
 $("btn-pause").addEventListener("click", () => tracker.pause());
 $("btn-resume").addEventListener("click", () => { clearNotice(); tracker.resume(); });
+$("btn-sync").addEventListener("click", async () => {
+  els.syncButton.disabled = true;
+  try { await tracker.syncNow(); }
+  finally { els.syncButton.disabled = false; }
+});
 const finish = async () => { if (confirm("Finish and save this run?")) { els.rowActive.classList.add("d-none"); els.rowPaused.classList.add("d-none"); await tracker.finish(); } };
 $("btn-finish").addEventListener("click", finish);
 $("btn-finish2").addEventListener("click", finish);

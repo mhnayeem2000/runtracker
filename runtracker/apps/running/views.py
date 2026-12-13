@@ -8,6 +8,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
+from apps.core.geo import TrackPoint, process_track
 from apps.dashboard.selectors import personal_records
 from apps.groups.selectors import groups_for
 
@@ -20,10 +21,13 @@ from .gpx import build_gpx
 @ensure_csrf_cookie
 def tracker(request):
     active = selectors.active_activity(request.user)
+    profile = request.user.profile
     return render(request, "running/tracker.html", {
         "active": active, "groups": groups_for(request.user),
         "default_visibility": "private",
         "gps_max_accuracy_m": settings.GPS_MAX_ACCURACY_M,
+        "height_cm": profile.height_cm,
+        "weight_kg": profile.weight_kg,
     })
 
 
@@ -44,10 +48,19 @@ def activity_list(request):
 def activity_detail(request, pk):
     activity = selectors.get_visible_activity(request.user, pk)
     is_owner = activity.user_id == request.user.pk
+    profile = activity.user.profile
     edit_form = ActivityEditForm(instance=activity, user=request.user) if is_owner else None
     return render(request, "running/detail.html", {
         "activity": activity, "is_owner": is_owner, "edit_form": edit_form,
         "records": personal_records(request.user) if is_owner else None,
+        "estimated_calories": (
+            round(activity.distance_meters / 1000 * float(profile.weight_kg))
+            if is_owner and profile.weight_kg is not None else None
+        ),
+        "estimated_steps": (
+            round(activity.distance_meters / (profile.height_cm / 100 * 0.65))
+            if is_owner and profile.height_cm is not None else None
+        ),
     })
 
 
@@ -85,9 +98,19 @@ def routes_overview(request):
 @login_required
 def export_gpx(request, pk):
     activity = selectors.get_own_activity(request.user, pk)  # owner only
-    pts = activity.points.order_by("seq").values_list("segment", "latitude", "longitude", "altitude", "recorded_at")
+    rows = list(activity.points.order_by("seq").values_list(
+        "seq", "segment", "latitude", "longitude", "accuracy", "recorded_at", "altitude"))
+    points = [TrackPoint(seq, segment, lat, lon, accuracy, recorded_at.timestamp())
+              for seq, segment, lat, lon, accuracy, recorded_at, _ in rows]
+    accepted = {
+        point.seq for point in process_track(
+            points, settings.GPS_MAX_ACCURACY_M, settings.GPS_MAX_SPEED_MPS, settings.GPS_MIN_MOVE_M
+        ).accepted
+    }
     segs, cur, seg_id = [], [], None
-    for sg, la, lo, el, t in pts:
+    for seq, sg, la, lo, _, t, el in rows:
+        if seq not in accepted:
+            continue
         if seg_id is not None and sg != seg_id and cur:
             segs.append(cur)
             cur = []

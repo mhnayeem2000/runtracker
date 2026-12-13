@@ -2,8 +2,9 @@
 
 ## Why a native app
 Safari/PWA JavaScript cannot reliably track location after the page is backgrounded, the screen locks, or Safari is
-terminated. The web tracker is honest about this in the UI. Reliable background tracking on iPhone requires **Core Location**
-in a native app:
+terminated. The web tracker restarts GPS when the page becomes visible and can restore an active run after reload, but
+the browser or operating system may still suspend location updates while backgrounded. Reliable background tracking on
+iPhone requires **Core Location** in a native app:
 
 * Add the capability *Background Modes → Location updates*.
 * `Info.plist`: `NSLocationWhenInUseUsageDescription` and `NSLocationAlwaysAndWhenInUseUsageDescription`.
