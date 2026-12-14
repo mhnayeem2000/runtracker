@@ -81,7 +81,9 @@ export class Tracker extends EventTarget {
   _onPosition(pos) {
     const c = pos.coords;
     this.lastFixAt = Date.now(); this.gapWarned = false;
-    this.emit("fix", { lat: c.latitude, lon: c.longitude, accuracy: c.accuracy, speed: c.speed });
+    this.emit("fix", {
+      lat: c.latitude, lon: c.longitude, accuracy: c.accuracy, speed: c.speed, heading: c.heading,
+    });
     if (this.state !== "recording") return;
     if (c.accuracy > this.maxAccuracy) { this.emit("badaccuracy", { accuracy: c.accuracy }); return; }
     const t = pos.timestamp;

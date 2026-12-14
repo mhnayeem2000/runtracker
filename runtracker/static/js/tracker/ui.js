@@ -1,7 +1,7 @@
 import { fmtDuration, fmtPace } from "./geo.js";
-import { GPS_OPTIONS, Tracker } from "./engine.js";
+import { GPS_OPTIONS, Tracker } from "./engine.js?v=3";
 import * as idb from "./idb.js";
-import { createLiveMap } from "../maps/map.js";
+import { createLiveMap } from "../maps/map.js?v=3";
 
 const cfg = JSON.parse(document.getElementById("tracker-config").textContent);
 const $ = (id) => document.getElementById(id);
@@ -27,6 +27,8 @@ function clearNotice() { els.notice.classList.add("d-none"); }
 function setGpsStatus(state, label) {
   els.gps.className = `gps-status gps-status--${state}`;
   els.gps.dataset.state = state;
+  els.gps.setAttribute("aria-label", label);
+  els.gps.title = label;
   els.gpsLabel.textContent = label;
 }
 
@@ -75,6 +77,7 @@ function startGPSPreview() {
             lon: position.coords.longitude,
             accuracy: position.coords.accuracy,
             speed: position.coords.speed,
+            heading: position.coords.heading,
           });
         }
       },
@@ -92,11 +95,13 @@ tracker.addEventListener("state", () => {
 });
 tracker.addEventListener("tick", renderStats);
 tracker.addEventListener("fix", (e) => {
-  const { lat, lon, accuracy, speed } = e.detail;
+  const { lat, lon, accuracy, speed, heading } = e.detail;
   if (Number.isFinite(speed) && speed >= 0) curSpeed = speed;
   const usable = accuracy <= cfg.gpsMaxAccuracy;
   setGpsStatus(usable ? "ready" : "weak", usable ? "GPS ready" : "GPS weak");
-  if (live && accuracy <= cfg.gpsMaxAccuracy) live.setCurrent(lat, lon);
+  if (live && accuracy <= cfg.gpsMaxAccuracy) {
+    live.setCurrent(lat, lon, { heading, speed, tracking: tracker.state === "recording" });
+  }
   if (tracker.state !== "recording") curSpeed = 0;
 });
 tracker.addEventListener("point", (e) => { if (live) live.addPoint(e.detail.lat, e.detail.lon, e.detail.newSegment); });

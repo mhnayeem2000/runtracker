@@ -7,11 +7,22 @@
       <section class="card tracker-card">
         <div class="card-body tracker-card-body">
           <div class="tracker-toolbar">
-            <span id="gps-badge" class="gps-status gps-status--searching" data-state="searching">
+            <span id="gps-badge" class="gps-status gps-status--searching" data-state="searching" role="img" aria-label="Checking GPS" title="Checking GPS">
               <span class="gps-status__dot"></span>
-              <i class="bi bi-crosshair"></i>
-              <span class="gps-status__label">Checking GPS</span>
+              <span class="gps-status__label visually-hidden">Checking GPS</span>
             </span>
+            <div class="tracker-controls" id="controls">
+              <button id="btn-start" class="btn btn-primary btn-lg tracker-start-button" type="button" aria-label="Start running" title="Start running"><i class="bi bi-play-fill"></i> Start</button>
+              <div class="row g-2 d-none" id="row-active">
+                <div class="col-6"><button id="btn-pause" class="btn btn-warning btn-lg w-100 tracker-action-button" type="button" aria-label="Pause run" title="Pause"><i class="bi bi-pause-fill"></i> Pause</button></div>
+                <div class="col-6"><button id="btn-finish" class="btn btn-danger btn-lg w-100 tracker-action-button" type="button" aria-label="Finish run" title="Finish"><i class="bi bi-stop-fill"></i> Finish</button></div>
+              </div>
+              <div class="row g-2 d-none" id="row-paused">
+                <div class="col-6"><button id="btn-resume" class="btn btn-success btn-lg w-100 tracker-action-button" type="button" aria-label="Resume run" title="Resume"><i class="bi bi-play-fill"></i> Resume</button></div>
+                <div class="col-6"><button id="btn-finish2" class="btn btn-danger btn-lg w-100 tracker-action-button" type="button" aria-label="Finish run" title="Finish"><i class="bi bi-stop-fill"></i> Finish</button></div>
+              </div>
+              <button id="btn-discard" class="btn btn-link text-danger btn-sm d-none" type="button" aria-label="Discard this run" title="Discard this run"><i class="bi bi-trash"></i> Discard this run</button>
+            </div>
             <div class="tracker-sync">
               <span id="sync-badge" class="tracker-sync-badge">Unsynced: 0</span>
               <button id="btn-sync" class="tracker-sync-button" type="button" aria-label="Sync run now" title="Sync run now">
@@ -45,18 +56,6 @@
           </div>
 
           <div id="notice" class="alert alert-warning small text-start mt-3 d-none"></div>
-          <div class="tracker-controls" id="controls">
-            <button id="btn-start" class="btn btn-primary btn-lg tracker-start-button"><i class="bi bi-play-fill"></i> Start running</button>
-            <div class="row g-2 d-none" id="row-active">
-              <div class="col-6"><button id="btn-pause" class="btn btn-warning btn-lg w-100 tracker-action-button"><i class="bi bi-pause-fill"></i> Pause</button></div>
-              <div class="col-6"><button id="btn-finish" class="btn btn-danger btn-lg w-100 tracker-action-button"><i class="bi bi-stop-fill"></i> Finish</button></div>
-            </div>
-            <div class="row g-2 d-none" id="row-paused">
-              <div class="col-6"><button id="btn-resume" class="btn btn-success btn-lg w-100 tracker-action-button"><i class="bi bi-play-fill"></i> Resume</button></div>
-              <div class="col-6"><button id="btn-finish2" class="btn btn-danger btn-lg w-100 tracker-action-button"><i class="bi bi-stop-fill"></i> Finish</button></div>
-            </div>
-            <button id="btn-discard" class="btn btn-link text-danger btn-sm d-none">Discard this run</button>
-          </div>
         </section>
       </div>
     <div class="tracker-map-column scroll-reveal reveal-delay-1" data-reveal>
@@ -74,4 +73,4 @@
 <script id="tracker-config" type="application/json">{"api":"/api/v1/","routeUrl":"{% url 'running:list' %}","detailBase":"/run/activities/","gpsMaxAccuracy":{{ gps_max_accuracy_m }},"heightCm":{{ height_cm|default_if_none:"null" }},"weightKg":{{ weight_kg|default_if_none:"null" }},"active":{% if active %}{"id":"{{ active.id }}","status":"{{ active.status }}"}{% else %}null{% endif %}}</script>
 {% endblock %}
 {% block maps %}{% include "components/maps_loader.html" %}{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'js/tracker/ui.js' %}?v=2"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/tracker/ui.js' %}?v=3"></script>{% endblock %}

@@ -4,7 +4,7 @@ import uuid
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from PIL import Image
+from PIL import Image, ImageOps
 
 User = get_user_model()
 MAX_UPLOAD_BYTES = 3 * 1024 * 1024
@@ -22,6 +22,7 @@ def sanitize_image(uploaded):
         img = Image.open(uploaded)
         if img.format not in ("JPEG", "PNG", "WEBP"):
             raise ValidationError("Only JPEG, PNG or WebP images are allowed.")
+        img = ImageOps.exif_transpose(img)
         img = img.convert("RGB")
     except ValidationError:
         raise

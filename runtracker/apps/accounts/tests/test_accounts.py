@@ -124,6 +124,19 @@ class ImageTests(TestCase):
         self.assertLessEqual(max(img.size), 512)
         self.assertTrue(f.name.endswith(".jpg"))
 
+    def test_applies_exif_orientation_before_reencoding(self):
+        image = Image.new("RGB", (80, 40), "red")
+        exif = image.getexif()
+        exif[274] = 6
+        buf = io.BytesIO()
+        image.save(buf, format="JPEG", exif=exif)
+
+        sanitized = sanitize_image(
+            SimpleUploadedFile("phone-photo.jpg", buf.getvalue(), content_type="image/jpeg")
+        )
+
+        self.assertEqual(Image.open(sanitized).size, (40, 80))
+
     def test_rejects_non_image(self):
         with self.assertRaises(ValidationError):
             sanitize_image(SimpleUploadedFile("x.png", b"<?php evil ?>", content_type="image/png"))

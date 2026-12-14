@@ -604,6 +604,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
 .platform-users-table .btn { min-height: 36px; border-radius: 10px; font-size: .72rem; font-weight: 740; }
 .platform-privacy-note { margin: 0 1rem 1rem; }
 .map-box { width: 100%; background: #e8ecf5; }.map-live { height: 42vh; min-height: 260px; }.map-detail { height: 55vh; min-height: 320px; }
+.live-position-marker { position: absolute; z-index: 650; top: 50%; left: 50%; width: 32px; height: 40px; transform: translate(-50%,-50%); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(17,35,61,.38)); }
+.live-position-marker::before,.live-position-marker::after { position: absolute; left: 50%; content: ""; clip-path: polygon(50% 0,100% 100%,50% 78%,0 100%); transform: translateX(-50%); }
+.live-position-marker::before { top: 0; width: 32px; height: 40px; background: #fff; }
+.live-position-marker::after { top: 3px; width: 24px; height: 32px; background: linear-gradient(180deg,#58a8ff,#1768d4); }
 .map-placeholder { display: grid; height: 100%; place-items: center; padding: 1rem; color: #7a8099; text-align: center; }
 .routes-page { display: grid; max-width: var(--content-max-width); gap: 1rem; margin: 0 auto; }
 .routes-hero { position: relative; display: flex; min-height: 166px; align-items: center; justify-content: space-between; gap: 1rem; overflow: hidden; padding: 1.45rem 1.65rem; border: 1px solid rgba(255,255,255,.09); border-radius: 27px; background: radial-gradient(ellipse at 82% 0%,rgba(244,91,92,.32),transparent 34%),linear-gradient(120deg,#121b29,#202d3d 62%,#332530); box-shadow: 0 18px 42px rgba(20,28,42,.14); color: #fff; isolation: isolate; }
@@ -635,16 +639,16 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
 .tracker-stats-column { grid-column: 1; }
 .tracker-map-column { grid-column: 2; }
 .tracker-card { overflow: hidden; border-color: rgba(24,35,51,.055); border-radius: 26px; background: linear-gradient(155deg,#fff 0%,#fcfcfe 100%); box-shadow: 0 18px 48px rgba(24,35,51,.07); }
-.tracker-card-body { padding: 1rem; }
-.tracker-toolbar { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: .6rem; }
-.tracker-sync { display: flex; align-items: center; gap: .42rem; }
+.tracker-card-body { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "gps sync" "hero hero" "metrics metrics" "setup setup" "notice notice" "controls controls"; padding: 1rem; }
+.tracker-toolbar { display: contents; }
+.tracker-sync { grid-area: sync; display: flex; align-items: center; gap: .42rem; }
 .tracker-sync-badge { max-width: 120px; overflow: hidden; color: #99a2af; font-size: .61rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .tracker-sync-badge--offline { color: #b7791f; }
 .tracker-sync-button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid #e9edf2; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(24,35,51,.045); color: #748093; transition: transform .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
 .tracker-sync-button:hover { transform: translateY(-2px); border-color: rgba(240,75,82,.25); box-shadow: 0 7px 16px rgba(24,35,51,.09); color: var(--rt-primary); }
 .tracker-sync-button:disabled { opacity: .55; }
 .tracker-sync-button:disabled i { animation: tracker-spin .8s linear infinite; }
-.tracker-hero { position: relative; overflow: hidden; margin-top: .9rem; padding: 1.15rem 1.2rem 1.05rem; border: 1px solid rgba(255,255,255,.1); border-radius: 23px; background: radial-gradient(ellipse at 86% 0%,rgba(255,123,111,.3),transparent 40%),linear-gradient(135deg,#121b29 0%,#1d2939 66%,#322530 100%); box-shadow: 0 13px 28px rgba(19,28,41,.16); color: #fff; isolation: isolate; }
+.tracker-hero { grid-area: hero; position: relative; overflow: hidden; margin-top: .9rem; padding: 1.15rem 1.2rem 1.05rem; border: 1px solid rgba(255,255,255,.1); border-radius: 23px; background: radial-gradient(ellipse at 86% 0%,rgba(255,123,111,.3),transparent 40%),linear-gradient(135deg,#121b29 0%,#1d2939 66%,#322530 100%); box-shadow: 0 13px 28px rgba(19,28,41,.16); color: #fff; isolation: isolate; }
 .tracker-hero-orb { position: absolute; z-index: -1; border: 1px solid rgba(255,255,255,.07); border-radius: 50%; pointer-events: none; }
 .tracker-hero-orb-one { top: -72px; right: -25px; width: 190px; height: 190px; box-shadow: 0 0 0 22px rgba(255,255,255,.018),0 0 0 46px rgba(255,255,255,.014); }
 .tracker-hero-orb-two { right: 42px; bottom: -96px; width: 140px; height: 140px; border-color: rgba(255,124,111,.15); }
@@ -654,18 +658,19 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
 .tracker-distance { position: relative; display: flex; align-items: baseline; gap: .4rem; margin-top: .7rem; }
 .tracker-distance span { font-size: clamp(1.7rem,3vw,2.2rem); font-weight: 790; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
 .tracker-distance small { color: #aeb8c7; font-size: .75rem; font-weight: 650; }
-.tracker-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; margin-top: .8rem; }
+.tracker-metrics { grid-area: metrics; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; margin-top: .8rem; }
 .tracker-card .metric { min-width: 0; padding: .7rem .75rem; border: 1px solid #eef0f4; border-radius: 16px; background: linear-gradient(145deg,#fff,#f8f9fb); box-shadow: 0 4px 12px rgba(24,35,51,.025); transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
 .tracker-card .metric:hover { transform: translateY(-2px); border-color: rgba(240,75,82,.16); box-shadow: 0 9px 18px rgba(24,35,51,.07); }
 .tracker-card .metric span { overflow: hidden; color: #1d2735; font-size: 1.18rem; font-weight: 790; letter-spacing: -.04em; text-overflow: ellipsis; white-space: nowrap; }
 .tracker-card .metric small { display: block; margin-top: .22rem; color: #929baa; font-size: .62rem; font-weight: 620; }
 .tracker-card .metric small b { color: #b0b7c2; font-size: .56rem; font-weight: 750; }
-.tracker-setup { margin-top: 1rem; padding: .9rem; border: 1px solid #edf0f4; border-radius: 18px; background: rgba(248,249,251,.8); }
+.tracker-setup { grid-area: setup; margin-top: 1rem; padding: .9rem; border: 1px solid #edf0f4; border-radius: 18px; background: rgba(248,249,251,.8); }
 .tracker-section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: .65rem; color: #495467; font-size: .72rem; font-weight: 760; }
 .tracker-section-heading i { color: #a4adba; }
 .tracker-setup .form-control,.tracker-setup .form-select { min-height: 43px; border-color: #e8ebf0; border-radius: 12px; background-color: #fff; font-size: .76rem; box-shadow: none; }
 .tracker-setup .form-control:focus,.tracker-setup .form-select:focus { border-color: rgba(240,75,82,.45); box-shadow: 0 0 0 3px rgba(240,75,82,.08); }
-.tracker-controls { display: grid; gap: .65rem; margin-top: .9rem; }
+#notice { grid-area: notice; }
+.tracker-controls { grid-area: controls; display: grid; gap: .65rem; margin-top: .9rem; }
 .tracker-start-button { min-height: 55px; border: 0; border-radius: 17px; background: linear-gradient(110deg,#fa7069,#ec4353 75%,#d93845); box-shadow: 0 11px 24px rgba(240,75,82,.25); font-size: .92rem; font-weight: 780; letter-spacing: -.01em; transition: transform .2s ease,box-shadow .2s ease,filter .2s ease; }
 .tracker-start-button:hover { transform: translateY(-2px); box-shadow: 0 15px 28px rgba(240,75,82,.32); filter: saturate(1.06); }
 .tracker-start-button:active { transform: scale(.985); }
@@ -701,20 +706,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
   .tracker-map-tag[data-state="active"] > span { animation: none; }
 }
 .gps-status {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  gap: .48rem;
-  padding: .38rem .8rem;
+  grid-area: gps;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
   border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: .73rem;
-  font-weight: 760;
-  letter-spacing: .01em;
+  border-radius: 50%;
   transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.gps-status > i { font-size: .9rem; }
-.gps-status__dot { position: relative; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; }
+.gps-status__dot { position: relative; width: 11px; height: 11px; border-radius: 50%; }
 .gps-status__dot::after {
   position: absolute;
   inset: -4px;
@@ -723,8 +725,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
   content: "";
   opacity: 0;
 }
-.gps-status--searching { border-color: #e8ebf0; background: #f7f8fa; color: #788395; }
-.gps-status--searching .gps-status__dot { background: #98a2b3; }
+.gps-status--searching { border-color: #f4d8a4; background: #fff8e9; color: #9a6410; }
+.gps-status--searching .gps-status__dot { background: #e4a126; color: #e4a126; box-shadow: 0 0 0 3px rgba(228,161,38,.14); }
+.gps-status--searching .gps-status__dot::after { animation: gps-pulse 1.8s ease-out infinite; }
 .gps-status--weak { border-color: #f4d8a4; background: linear-gradient(135deg, #fff9eb, #fff3d8); color: #9a6410; box-shadow: 0 5px 16px rgba(201, 140, 38, .12); }
 .gps-status--weak .gps-status__dot { background: #e4a126; color: #e4a126; box-shadow: 0 0 0 3px rgba(228, 161, 38, .14); }
 .gps-status--weak .gps-status__dot::after { animation: gps-pulse 1.8s ease-out infinite; }
@@ -920,11 +923,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
   .history-activity-metrics { justify-content: flex-start; gap: .32rem .55rem; font-size: .57rem; }
   .history-activity-chevron { display: none; }
   .history-empty-card { min-height: 235px; padding: 1.5rem .85rem; border-radius: 20px; }
-  .tracker-card-body { padding: .78rem; }
+  .tracker-card-body { grid-template-columns: auto minmax(0,1fr); grid-template-rows: 44px auto auto auto auto; grid-template-areas: "gps controls" "hero hero" "metrics metrics" "setup setup" "notice notice"; column-gap: .5rem; padding: .78rem; }
   .tracker-toolbar { gap: .35rem; }
-  .gps-status { min-height: 35px; gap: .36rem; padding: .32rem .62rem; font-size: .67rem; }
-  .tracker-sync-badge { max-width: 84px; font-size: .56rem; }
-  .tracker-sync-button { width: 34px; height: 34px; border-radius: 11px; }
+  .tracker-sync { display: none; }
+  .gps-status { align-self: center; }
+  .tracker-controls { display: flex; flex-wrap: nowrap; align-items: center; justify-self: start; align-self: center; gap: .3rem; margin-top: 0; }
+  #controls .row { flex-wrap: nowrap; align-items: center; gap: .3rem; margin: 0; }
+  #controls .row > * { width: auto; flex: 0 0 auto; padding: 0; }
+  #controls .btn-lg { display: inline-flex; width: auto; min-width: 68px; min-height: 40px; height: 40px; align-items: center; justify-content: center; gap: .28rem; padding: .4rem .65rem; border-radius: 12px; font-size: .68rem; line-height: 1; white-space: nowrap; }
+  #controls #btn-start { min-width: 82px; padding-inline: .8rem; }
+  #controls .w-100 { width: auto !important; }
+  #controls button i { margin: 0; font-size: .95rem; vertical-align: middle; }
+  #controls #btn-discard { display: inline-flex; min-height: 34px; align-items: center; gap: .25rem; padding: .3rem .5rem; border: 1px solid #f2c8ca; border-radius: 11px; background: #fff1f1; font-size: .62rem; line-height: 1; white-space: nowrap; }
   .tracker-hero { margin-top: .72rem; padding: 1rem; border-radius: 20px; }
   .tracker-metrics { gap: .45rem; }
   .tracker-card .metric { padding: .62rem .65rem; border-radius: 14px; }

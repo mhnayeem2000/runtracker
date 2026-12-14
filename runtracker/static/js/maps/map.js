@@ -7,10 +7,32 @@ function placeholder(el, msg) {
   el.innerHTML = `<div class="map-placeholder"><div><i class="bi bi-map display-5"></i><p class="mt-2 mb-0">${msg}</p></div></div>`;
 }
 
-function createMap(el, zoom) {
-  const map = L.map(el).setView(DEFAULT_CENTER, zoom);
+function createMap(el, zoom, options = {}) {
+  const map = L.map(el, { rotateControl: false, ...options }).setView(DEFAULT_CENTER, zoom);
   L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map);
   return map;
+}
+
+function distanceMeters(from, to) {
+  const radians = Math.PI / 180;
+  const lat1 = from[0] * radians, lat2 = to[0] * radians;
+  const dLat = (to[0] - from[0]) * radians, dLon = (to[1] - from[1]) * radians;
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 6371008.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function bearingBetween(from, to) {
+  const radians = Math.PI / 180;
+  const lat1 = from[0] * radians, lat2 = to[0] * radians;
+  const dLon = (to[1] - from[1]) * radians;
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function angularDifference(from, to) {
+  return ((to - from + 540) % 360) - 180;
 }
 
 function pin(map, position, color, title) {
@@ -50,9 +72,11 @@ function decodePolyline(encoded) {
 }
 
 export async function createLiveMap(el) {
-  const map = createMap(el, 16);
-  let lines = [], line = null, startMarker = null, me = null, following = true;
-  map.on("dragstart", () => { following = false; });
+  const map = createMap(el, 16, { rotate: true });
+  map.dragging.disable();
+  L.DomUtil.create("div", "live-position-marker", map.getContainer()).setAttribute("aria-hidden", "true");
+  let lines = [], line = null, startMarker = null, lastHeadingPosition = null, currentBearing = null;
+  let hasPosition = false;
   return {
     reset() {
       lines.forEach((item) => map.removeLayer(item));
@@ -60,17 +84,29 @@ export async function createLiveMap(el) {
       line = null;
       if (startMarker) map.removeLayer(startMarker);
       startMarker = null;
-      following = true;
+      lastHeadingPosition = null;
+      currentBearing = null;
+      hasPosition = false;
+      map.setBearing(0, { animate: false });
     },
-    setCurrent(lat, lng) {
+    setCurrent(lat, lng, { heading = null, speed = null, tracking = false } = {}) {
       const position = [lat, lng];
-      if (!me) {
-        me = pin(map, position, "#1a73e8", "You are here");
-        map.setView(position);
-      } else {
-        me.setLatLng(position);
+      if (tracking) {
+        const reportedHeading = Number.isFinite(heading) && (speed == null || speed > 0.5)
+          ? ((heading % 360) + 360) % 360
+          : null;
+        const moved = lastHeadingPosition && distanceMeters(lastHeadingPosition, position) >= 4;
+        const nextBearing = reportedHeading ?? (moved ? bearingBetween(lastHeadingPosition, position) : null);
+        if (nextBearing !== null
+          && (currentBearing === null || Math.abs(angularDifference(currentBearing, nextBearing)) >= 5)) {
+          currentBearing = nextBearing;
+          map.setBearing(nextBearing, { animate: true, duration: 0.35 });
+        }
+        if (moved || !lastHeadingPosition) lastHeadingPosition = position;
       }
-      if (following) map.panTo(position);
+      if (!hasPosition) map.setView(position, map.getZoom(), { animate: false });
+      else map.panTo(position, { animate: true, duration: 0.35 });
+      hasPosition = true;
     },
     addPoint(lat, lng, newSegment) {
       const position = [lat, lng];
