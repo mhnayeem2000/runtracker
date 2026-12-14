@@ -25,6 +25,8 @@ class InvitationTests(TestCase):
         self.assertIn(token, mail.outbox[0].body)
         g = services.respond_to_invitation(token, self.bob, True)
         self.assertEqual(g, self.group)
+        notification = self.admin.notifications.get(kind="member_joined")
+        self.assertEqual(notification.text, "bob joined “Family”.")
         with self.assertRaises(ValidationError):  # single use
             services.respond_to_invitation(token, self.bob, True)
 
