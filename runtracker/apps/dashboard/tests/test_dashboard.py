@@ -44,7 +44,7 @@ class DashboardTests(TestCase):
         self.assertContains(response, '<html lang="en" class="is-loading">')
         self.assertContains(response, 'id="page-loader"')
         self.assertContains(response, 'src="/media/web/loader1.gif"')
-        self.assertContains(response, 'class="page-loader__cards"')
+        self.assertNotContains(response, "page-loader__skeleton")
         self.assertContains(response, 'rel="manifest"')
         self.assertContains(response, 'id="install-app"')
         self.assertContains(response, "/static/images/speedx-wordmark.webp")

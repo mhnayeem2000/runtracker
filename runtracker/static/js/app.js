@@ -3,19 +3,23 @@
   var pageLoader = document.getElementById("page-loader");
   if (pageLoader) {
     var loaderStartedAt = performance.now();
-    var loaderHidden = false;
+    var loaderTimer = null;
     var hidePageLoader = function () {
-      if (loaderHidden) return;
-      loaderHidden = true;
       var remaining = Math.max(0, 450 - (performance.now() - loaderStartedAt));
-      window.setTimeout(function () {
-        pageLoader.classList.add("page-loader--leaving");
+      window.clearTimeout(loaderTimer);
+      loaderTimer = window.setTimeout(function () {
         document.documentElement.classList.remove("is-loading");
-        window.setTimeout(function () { pageLoader.remove(); }, 350);
       }, remaining);
     };
     window.addEventListener("load", hidePageLoader, { once: true });
-    window.setTimeout(hidePageLoader, 4500);
+    loaderTimer = window.setTimeout(hidePageLoader, 4500);
+    document.addEventListener("click", function (event) {
+      var trigger = event.target.closest("button, input[type='submit'], input[type='button'], a[href]");
+      if (!trigger || trigger.disabled || trigger.getAttribute("aria-disabled") === "true") return;
+      document.documentElement.classList.add("is-loading");
+      window.clearTimeout(loaderTimer);
+      loaderTimer = window.setTimeout(hidePageLoader, 1200);
+    });
   }
 
   function initScrollReveal() {
