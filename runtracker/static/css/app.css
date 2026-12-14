@@ -947,13 +947,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(240, 75, 82, .42
   .app-install-btn span { display: none; }
   .topbar-icon { width: 40px; min-height: 40px; }
   .dashboard-page { gap: 1.1rem; }
-  .run-hero { min-height: 0; aspect-ratio: 9 / 6; display: flex; align-items: center; border-radius: 24px; }
-  .run-hero-content { width: 100%; padding: .85rem 1rem; }
+  .run-hero { min-height: 0; aspect-ratio: auto; display: flex; align-items: stretch; border-radius: 24px; }
+  .run-hero-content { width: 100%; max-width: none; padding: .9rem 1rem; display: flex; flex-direction: column; }
   .run-hero-art { top: 3%; right: -14%; width: 178px; transform: rotate(4deg); opacity: .23; }
-  .run-hero h2 { max-width: 310px; margin: 0 0 .45rem; font-size: clamp(1.55rem,7vw,2rem); line-height: 1.02; }
-  .run-hero p { max-width: 290px; margin: 0 0 .6rem; font-size: .73rem; line-height: 1.4; }
+  .run-hero h2 { max-width: 310px; margin: 0 0 .35rem; font-size: clamp(1.55rem,6.5vw,1.9rem); font-weight: 790; letter-spacing: -.025em; line-height: 1.04; }
+  .run-hero p { max-width: 290px; margin: 0 0 .7rem; font-size: .73rem; line-height: 1.4; }
+  .hero-actions { margin-top: 0; gap: .5rem; }
   .hero-tag { max-width: 100%; font-size: .55rem; }
-  .btn-run-primary, .btn-run-secondary { min-height: 44px; padding-right: .78rem; padding-left: .78rem; font-size: .75rem; }
+  .btn-run-primary, .btn-run-secondary { min-height: 38px; padding: .42rem .68rem; border-radius: 12px; font-size: .7rem; }
   .hero-footnote { flex-wrap: wrap; margin-top: 1.15rem; font-size: .63rem; }
   .dashboard-stats { gap: .6rem; }
   .metric-card { padding: .75rem .72rem .7rem; border-radius: 17px; }
