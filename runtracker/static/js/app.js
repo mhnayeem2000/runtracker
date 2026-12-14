@@ -1,5 +1,23 @@
 // Global UI helpers: bootstrap-style form classes, auto toasts, window.showToast
 (function () {
+  var pageLoader = document.getElementById("page-loader");
+  if (pageLoader) {
+    var loaderStartedAt = performance.now();
+    var loaderHidden = false;
+    var hidePageLoader = function () {
+      if (loaderHidden) return;
+      loaderHidden = true;
+      var remaining = Math.max(0, 450 - (performance.now() - loaderStartedAt));
+      window.setTimeout(function () {
+        pageLoader.classList.add("page-loader--leaving");
+        document.documentElement.classList.remove("is-loading");
+        window.setTimeout(function () { pageLoader.remove(); }, 350);
+      }, remaining);
+    };
+    window.addEventListener("load", hidePageLoader, { once: true });
+    window.setTimeout(hidePageLoader, 4500);
+  }
+
   function initScrollReveal() {
     var targets = document.querySelectorAll("[data-reveal]");
     if (!targets.length || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

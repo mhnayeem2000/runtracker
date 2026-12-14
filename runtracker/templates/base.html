@@ -1,5 +1,5 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load static %}{% get_media_prefix as media_prefix %}<!doctype html>
+<html lang="en" class="is-loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,10 +14,44 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-  <link href="{% static 'css/app.css' %}?v=25" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}?v=26" rel="stylesheet">
   {% block head %}{% endblock %}
 </head>
 <body>
+<div id="page-loader" class="page-loader" role="status" aria-label="Loading page">
+  <div class="page-loader__skeleton" aria-hidden="true">
+    <aside class="page-loader__sidebar">
+      <span class="page-loader__brand"></span>
+      <span class="page-loader__nav"></span><span class="page-loader__nav"></span>
+      <span class="page-loader__nav"></span><span class="page-loader__nav"></span>
+    </aside>
+    <header class="page-loader__topbar">
+      <span class="page-loader__logo"></span>
+      <span class="page-loader__topbar-action"></span><span class="page-loader__topbar-action"></span>
+      <span class="page-loader__avatar"></span>
+    </header>
+    <main class="page-loader__content">
+      <div class="page-loader__hero">
+        <span class="page-loader__line page-loader__line--title"></span>
+        <span class="page-loader__line page-loader__line--copy"></span>
+        <span class="page-loader__button"></span>
+      </div>
+      <div class="page-loader__cards">
+        <div class="page-loader__card"></div><div class="page-loader__card"></div>
+        <div class="page-loader__card"></div><div class="page-loader__card"></div>
+      </div>
+      <div class="page-loader__section">
+        <span class="page-loader__line page-loader__line--heading"></span>
+        <div class="page-loader__rows"><span></span><span></span><span></span></div>
+      </div>
+    </main>
+    <nav class="page-loader__bottom-nav"><span></span><span></span><span></span><span></span></nav>
+  </div>
+  <div class="page-loader__center">
+    <img src="{{ media_prefix }}web/loader1.gif" alt="" fetchpriority="high">
+    <span class="visually-hidden">Loading</span>
+  </div>
+</div>
 {% if user.is_authenticated %}
   {% include "components/sidebar.html" %}
   <div class="app-main">
@@ -31,7 +65,7 @@
 {% endif %}
 {% include "components/toast.html" %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{% static 'js/app.js' %}?v=2"></script>
+<script src="{% static 'js/app.js' %}?v=3"></script>
 {% block maps %}{% endblock %}
 {% block scripts %}{% endblock %}
 </body>
