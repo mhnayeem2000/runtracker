@@ -6,6 +6,7 @@
       <span class="history-eyebrow"><i class="bi bi-clock-history"></i> YOUR RUN ARCHIVE</span>
       <h1>Running history</h1>
       <p>Every run, route and personal milestone in one place.</p>
+      <a class="history-gear-link" href="{% url 'running:gear' %}"><i class="bi bi-person-walking" aria-hidden="true"></i> Manage gear</a>
     </div>
     <div class="history-count-card">
       <span class="history-count-icon"><i class="bi bi-activity"></i></span>
@@ -14,10 +15,59 @@
     </div>
   </section>
 
+  <section class="history-calendar-card scroll-reveal reveal-delay-1" data-reveal aria-label="Monthly run calendar">
+    <div class="history-calendar-heading">
+      <div>
+        <span class="history-calendar-eyebrow"><i class="bi bi-calendar3"></i> YOUR CONSISTENCY</span>
+        <h2>{{ calendar.label }}</h2>
+        <p>{{ calendar.total_km|floatformat:1 }} km <span>·</span> {{ calendar.run_count }} {% if calendar.run_count == 1 %}run{% else %}runs{% endif %}</p>
+      </div>
+      <nav class="history-calendar-nav" aria-label="Calendar month navigation">
+        <a href="?month={{ calendar.previous_month }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+        {% if calendar.next_month %}
+          <a href="?month={{ calendar.next_month }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+        {% else %}
+          <span aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+        {% endif %}
+      </nav>
+    </div>
+    {% if month_form.errors %}
+      <div class="history-calendar-error" role="alert">{{ month_form.month.errors }}</div>
+    {% endif %}
+    <div class="history-calendar-grid history-calendar-weekdays" aria-hidden="true">
+      {% for weekday in calendar.weekdays %}<span>{{ weekday }}</span>{% endfor %}
+    </div>
+    <div class="history-calendar-grid" role="group" aria-label="{{ calendar.label }}">
+      {% for week in calendar.weeks %}
+        {% for day in week %}
+          {% if day %}
+            {% if day.run_count %}
+              <a class="history-calendar-day history-calendar-day--active {% if day.is_today %}history-calendar-day--today{% endif %}"
+                 href="?month={{ calendar.month_key }}&amp;date_from={{ day.date|date:'Y-m-d' }}&amp;date_to={{ day.date|date:'Y-m-d' }}"
+                 aria-label="{{ day.date|date:'l, j F' }}: {{ day.distance_km|floatformat:1 }} km, {{ day.run_count }} {% if day.run_count == 1 %}run{% else %}runs{% endif %}">
+                <span>{{ day.date.day }}</span><small>{{ day.distance_km|floatformat:1 }} km</small>
+              </a>
+            {% else %}
+              <div class="history-calendar-day {% if day.is_today %}history-calendar-day--today{% endif %}">
+                <span>{{ day.date.day }}</span>
+              </div>
+            {% endif %}
+          {% else %}
+            <span class="history-calendar-day history-calendar-day--empty" aria-hidden="true"></span>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <p class="history-calendar-hint"><i class="bi bi-hand-index"></i> Tap a highlighted day to see its runs.</p>
+  </section>
+
   <section class="history-filter-card scroll-reveal reveal-delay-1" data-reveal aria-label="Filter runs by date">
     <div class="history-filter-heading">
       <span class="history-filter-icon"><i class="bi bi-sliders"></i></span>
       <div><strong>Find a run</strong><small>Choose a date range</small></div>
+      <a class="history-export-link" href="{% url 'running:export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+        <i class="bi bi-download" aria-hidden="true"></i> Export CSV
+      </a>
     </div>
     <form method="get" class="history-filter-form">
       <div class="history-filter-field">
@@ -45,7 +95,7 @@
               <strong>{{ a.title }}</strong>
               <span class="history-visibility-badge">{{ a.get_visibility_display }}</span>
             </span>
-            <small>{{ a.started_at|date:"D, j M Y · H:i" }}</small>
+            <small>{{ a.started_at|date:"D, j M Y · H:i" }}{% if a.gear %} · {{ a.gear.name }}{% endif %}</small>
           </span>
           <span class="history-activity-stats">
             <strong class="history-activity-distance">{{ a.distance_meters|km }} <small>km</small></strong>

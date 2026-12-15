@@ -4,11 +4,17 @@
   if (pageLoader) {
     var loaderStartedAt = performance.now();
     var loaderTimer = null;
+    var isPwaLaunch = document.documentElement.classList.contains("pwa-launch");
     var hidePageLoader = function () {
-      var remaining = Math.max(0, 450 - (performance.now() - loaderStartedAt));
+      var minimumDuration = isPwaLaunch ? 1350 : 450;
+      var remaining = Math.max(0, minimumDuration - (performance.now() - loaderStartedAt));
       window.clearTimeout(loaderTimer);
       loaderTimer = window.setTimeout(function () {
+        if (isPwaLaunch) document.documentElement.classList.add("is-leaving");
         document.documentElement.classList.remove("is-loading");
+        window.setTimeout(function () {
+          document.documentElement.classList.remove("pwa-launch", "is-leaving");
+        }, isPwaLaunch ? 500 : 0);
       }, remaining);
     };
     window.addEventListener("load", hidePageLoader, { once: true });
@@ -16,6 +22,7 @@
     document.addEventListener("click", function (event) {
       var trigger = event.target.closest("button, input[type='submit'], input[type='button'], a[href]");
       if (!trigger || trigger.disabled || trigger.getAttribute("aria-disabled") === "true") return;
+      if (trigger.hasAttribute("data-no-loader")) return;
       document.documentElement.classList.add("is-loading");
       window.clearTimeout(loaderTimer);
       loaderTimer = window.setTimeout(hidePageLoader, 1200);
@@ -40,6 +47,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     initScrollReveal();
+    initSidebar();
     document.querySelectorAll("form input, form textarea, form select").forEach(function (el) {
       if (el.classList.contains("form-control") || el.classList.contains("form-select") || el.classList.contains("form-check-input")) return;
       var t = (el.getAttribute("type") || "").toLowerCase();
@@ -48,6 +56,39 @@
     });
     document.querySelectorAll(".js-auto-toast").forEach(function (el) { new bootstrap.Toast(el, { delay: 5000 }).show(); });
   });
+
+  function initSidebar() {
+    var sidebar = document.getElementById("app-sidebar");
+    var toggle = document.getElementById("sidebar-toggle");
+    if (!sidebar || !toggle) return;
+
+    var storageKey = "speedx-sidebar-collapsed";
+    var collapsed = false;
+    try {
+      collapsed = window.localStorage.getItem(storageKey) === "true";
+    } catch (error) {
+      console.warn("SpeedX sidebar preference could not be read:", error);
+    }
+
+    function applySidebarState(isCollapsed) {
+      document.documentElement.classList.toggle("sidebar-collapsed", isCollapsed);
+      toggle.setAttribute("aria-expanded", String(!isCollapsed));
+      toggle.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+      toggle.setAttribute("title", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+      toggle.querySelector("i").className = isCollapsed ? "bi bi-chevron-right" : "bi bi-chevron-left";
+    }
+
+    applySidebarState(collapsed);
+    toggle.addEventListener("click", function () {
+      collapsed = !document.documentElement.classList.contains("sidebar-collapsed");
+      applySidebarState(collapsed);
+      try {
+        window.localStorage.setItem(storageKey, String(collapsed));
+      } catch (error) {
+        console.warn("SpeedX sidebar preference could not be saved:", error);
+      }
+    });
+  }
   window.showToast = function (msg, type) {
     var root = document.getElementById("toast-root");
     if (!root) return;

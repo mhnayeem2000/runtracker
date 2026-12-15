@@ -1,8 +1,34 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+
+
+class RunningGear(models.Model):
+    SHOES, SHIRT, PANTS, SHORTS, SOCKS, JACKET, WATCH, ACCESSORIES, OTHER = (
+        "shoes", "shirt", "pants", "shorts", "socks", "jacket", "watch", "accessories", "other",
+    )
+    GEAR_CHOICES = [
+        (SHOES, "Running shoes"), (SHIRT, "T-shirt / top"), (PANTS, "Pants"), (SHORTS, "Shorts"),
+        (SOCKS, "Socks"), (JACKET, "Jacket"), (WATCH, "Watch"), (ACCESSORIES, "Accessories"), (OTHER, "Other"),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="running_gear")
+    name = models.CharField(max_length=80)
+    gear_type = models.CharField(max_length=16, choices=GEAR_CHOICES, default=SHOES)
+    target_distance_km = models.PositiveSmallIntegerField(
+        null=True, blank=True, default=None, validators=[MinValueValidator(200), MaxValueValidator(2000)],
+    )
+    is_retired = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["is_retired", "name"]
+
+    def __str__(self):
+        return self.name
 
 
 class RunningActivity(models.Model):
@@ -16,6 +42,7 @@ class RunningActivity(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activities")
     group = models.ForeignKey("groups.RunningGroup", null=True, blank=True, on_delete=models.SET_NULL,
                               related_name="activities")
+    gear = models.ForeignKey(RunningGear, null=True, blank=True, on_delete=models.SET_NULL, related_name="runs")
     title = models.CharField(max_length=120, default="Run")
     started_at = models.DateTimeField()
     ended_at = models.DateTimeField(null=True, blank=True)

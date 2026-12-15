@@ -16,6 +16,41 @@
     </div>
   </section>
 
+  <section class="weekly-goal-card scroll-reveal {% if weekly_goal.completed %}weekly-goal-card--complete{% endif %}" data-reveal aria-label="Weekly running goal">
+    <div class="weekly-goal-copy">
+      <span class="weekly-goal-eyebrow"><i class="bi bi-bullseye"></i> THIS WEEK</span>
+      <h2>Weekly distance goal</h2>
+      {% if weekly_goal.completed %}
+        <p class="weekly-goal-celebration"><i class="bi bi-stars"></i> Goal reached — amazing work!</p>
+      {% else %}
+        <p><strong>{{ weekly_goal.remaining_km|floatformat:1 }} km</strong> to reach your {{ weekly_goal.target_km }} km goal.</p>
+      {% endif %}
+      <div class="weekly-goal-streak" aria-label="Running streak">
+        <span class="weekly-goal-streak-current">
+          <i class="bi bi-fire" aria-hidden="true"></i>
+          {% if running_streak.current_days %}
+            {{ running_streak.current_days }} day{{ running_streak.current_days|pluralize }} streak
+          {% else %}
+            Start a streak today
+          {% endif %}
+        </span>
+        <span class="weekly-goal-streak-best">Best {{ running_streak.longest_days }} day{{ running_streak.longest_days|pluralize }}</span>
+      </div>
+      <div class="weekly-goal-footer">
+        <span>{{ weekly_goal.week_start|date:"j M" }} – {{ weekly_goal.week_end|date:"j M" }}</span>
+        <a href="{% url 'accounts:profile' %}">Adjust goal <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+    </div>
+    <div class="weekly-goal-ring" style="--goal-progress: {{ weekly_goal.progress_percent }}%" role="progressbar"
+         aria-label="Weekly running goal progress" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="{{ weekly_goal.progress_percent }}">
+      <div class="weekly-goal-ring-content">
+        <strong>{{ weekly_goal.distance_km|floatformat:1 }}</strong>
+        <span>of {{ weekly_goal.target_km }} km</span>
+      </div>
+    </div>
+  </section>
+
   <section class="dashboard-stats" aria-label="Running statistics">
     <article class="metric-card scroll-reveal" data-reveal>
       <div class="metric-card-top"><span class="metric-icon metric-coral"><i class="bi bi-signpost-split-fill"></i></span><span class="metric-period">ALL TIME</span></div>
@@ -109,10 +144,55 @@
       {% endfor %}
     </article>
   </section>
+
+  {% if featured_products %}
+    <section class="featured-products-section scroll-reveal" data-reveal aria-labelledby="featured-products-title">
+      <div class="featured-products-heading">
+        <div>
+          <div class="section-kicker">SPEEDX STORE</div>
+          <h2 id="featured-products-title">Gear for your next run</h2>
+        </div>
+        <div class="featured-products-actions">
+          <a class="featured-products-all" href="{% url 'store:shop' %}">
+            View all <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </a>
+          <button class="featured-products-arrow" type="button" data-no-loader data-slider-prev aria-label="Previous products">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button class="featured-products-arrow" type="button" data-no-loader data-slider-next aria-label="Next products">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div class="featured-products-slider" data-product-slider tabindex="0" aria-label="Featured running gear">
+        {% for product in featured_products %}
+          <article class="featured-product-card">
+            <div class="featured-product-image-wrap">
+              <img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy">
+              <button class="featured-product-like" type="button" data-no-loader data-product-id="{{ product.pk }}"
+                      aria-label="Like {{ product.title }}" aria-pressed="false">
+                <i class="bi bi-heart" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="featured-product-content">
+              <h3>{{ product.title }}</h3>
+              <p>{{ product.description }}</p>
+              <div class="featured-product-footer">
+                <strong>৳{{ product.price|floatformat:2 }}</strong>
+                <a href="{% url 'store:shop' %}">
+                  View more <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
   {{ weekly|json_script:"weekly-data" }}{{ monthly|json_script:"monthly-data" }}
 </div>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script src="{% static 'js/dashboard.js' %}?v=2"></script>
+<script src="{% static 'js/dashboard.js' %}?v=3"></script>
 {% endblock %}

@@ -65,16 +65,18 @@ class AccountTests(TestCase):
         self.assertContains(page, 'class="profile-menu dropdown-toggle"')
         self.assertContains(page, 'class="dropdown-menu dropdown-menu-end profile-dropdown-menu"')
         self.assertContains(page, "Manage your account")
+        self.assertContains(page, 'name="weekly_goal_km"')
         response = self.client.post(reverse("accounts:profile"), {
             "first_name": "", "last_name": "", "email": "p@x.com",
             "date_of_birth": "", "gender": "", "bio": "", "preferred_unit": "km",
             "height_cm": "170", "weight_kg": "65.5",
-            "hide_start_end": "on", "privacy_zone_meters": "200",
+            "hide_start_end": "on", "privacy_zone_meters": "200", "weekly_goal_km": "25",
         })
         self.assertRedirects(response, reverse("accounts:profile"))
         u.profile.refresh_from_db()
         self.assertEqual(u.profile.height_cm, 170)
         self.assertEqual(str(u.profile.weight_kg), "65.5")
+        self.assertEqual(u.profile.weekly_goal_km, 25)
 
     def test_profile_saves_height_and_weight(self):
         u = User.objects.create_user("measurements", "m@x.com", "pw-long-enough-1")
@@ -88,6 +90,7 @@ class AccountTests(TestCase):
                 "weight_kg": "68.5",
                 "hide_start_end": "on",
                 "privacy_zone_meters": "200",
+                "weekly_goal_km": "20",
             },
             instance=u.profile,
         )
@@ -95,6 +98,22 @@ class AccountTests(TestCase):
         profile = form.save()
         self.assertEqual(profile.height_cm, 172)
         self.assertEqual(str(profile.weight_kg), "68.5")
+
+    def test_profile_keeps_goal_when_older_form_omits_it(self):
+        user = User.objects.create_user("legacy-profile", "legacy@x.com", "pw-long-enough-1")
+        user.profile.weekly_goal_km = 18
+        user.profile.save(update_fields=["weekly_goal_km"])
+        form = ProfileForm(
+            data={
+                "date_of_birth": "", "gender": "", "bio": "", "preferred_unit": "km",
+                "height_cm": "172", "weight_kg": "68.5", "hide_start_end": "on",
+                "privacy_zone_meters": "200",
+            },
+            instance=user.profile,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["weekly_goal_km"], 18)
 
     def test_profile_rejects_unreasonable_height_and_weight(self):
         u = User.objects.create_user("measurements", "m@x.com", "pw-long-enough-1")
@@ -108,12 +127,26 @@ class AccountTests(TestCase):
                 "weight_kg": "401",
                 "hide_start_end": "on",
                 "privacy_zone_meters": "200",
+                "weekly_goal_km": "20",
             },
             instance=u.profile,
         )
         self.assertFalse(form.is_valid())
         self.assertIn("height_cm", form.errors)
         self.assertIn("weight_kg", form.errors)
+
+    def test_profile_rejects_weekly_goals_outside_allowed_range(self):
+        u = User.objects.create_user("goal-profile", "goal@x.com", "pw-long-enough-1")
+        form = ProfileForm(
+            data={
+                "date_of_birth": "", "gender": "", "bio": "", "preferred_unit": "km",
+                "height_cm": "170", "weight_kg": "65", "hide_start_end": "on",
+                "privacy_zone_meters": "200", "weekly_goal_km": "301",
+            },
+            instance=u.profile,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("weekly_goal_km", form.errors)
 
 
 class ImageTests(TestCase):

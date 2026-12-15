@@ -6,7 +6,7 @@ from django.utils import timezone
 from apps.core import polyline
 from apps.core.geo import TrackPoint, process_track
 
-from .models import RunningActivity
+from .models import RunningActivity, RunningGear
 
 
 class ActiveActivityExists(ValidationError):
@@ -100,12 +100,16 @@ def discard_activity(activity):
     return activity
 
 
-def update_activity(activity, title=None, visibility=None, group=None, set_group=False):
+def update_activity(activity, title=None, visibility=None, group=None, set_group=False, gear=None, set_gear=False):
     if title is not None:
         activity.title = title[:120]
     if set_group:
         _check_group(activity.user, group)
         activity.group = group
+    if set_gear:
+        if gear is not None and (gear.user_id != activity.user_id or gear.gear_type != RunningGear.SHOES):
+            raise PermissionDenied("You can only assign your own running shoes to a run.")
+        activity.gear = gear
     if visibility is not None:
         if visibility == RunningActivity.VIS_PUBLIC and not settings.ALLOW_PUBLIC_ACTIVITIES:
             raise ValidationError("Public sharing is not enabled.")

@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.services import set_account_active
 from apps.groups.selectors import board_for_period, groups_for
 from apps.running.models import RunningActivity
+from apps.store.models import GearProduct
 
 from . import selectors
 
@@ -22,9 +23,12 @@ def home(request):
     return render(request, "dashboard/home.html", {
         "summary": selectors.summary(request.user),
         "records": selectors.personal_records(request.user),
+        "weekly_goal": selectors.weekly_goal_progress(request.user),
+        "running_streak": selectors.running_streak(request.user),
         "weekly": selectors.weekly_series(request.user),
         "monthly": selectors.monthly_series(request.user),
         "recent": recent, "boards": boards,
+        "featured_products": GearProduct.objects.filter(is_active=True)[:12],
     })
 
 

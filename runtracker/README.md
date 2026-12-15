@@ -33,7 +33,7 @@ SpeedX can be installed from a supported browser using **Install** or the browse
 GPS precision depends on the device, browser permission, and surroundings; software cannot turn an approximate network location into a GPS fix. Enable precise location for the site, allow the device time to get a fix, and try outdoors. Run points are recorded only when the reported accuracy is within the configured limit (20 m by default).
 
 ### Environment variables (`.env`)
-See `.env.example`. Required: `DJANGO_SECRET_KEY` and database settings. Maps use Leaflet and OpenStreetMap tiles and need no API key.
+See `.env.example`. Required: `DJANGO_SECRET_KEY` and database settings. Set `SHOP_WHATSAPP_NUMBER` to the store's international-format WhatsApp number if it differs from the default. Maps use Leaflet and OpenStreetMap tiles and need no API key.
 
 ### cPanel deployment
 For `runner.webnestle.com`, Passenger, MySQL/MariaDB setup, static/media files, HTTPS, and PWA verification, follow [the cPanel deployment guide](docs/cpanel.md). Local development remains SQLite-based.
@@ -50,12 +50,13 @@ ingestion API and idempotency, groups and invitations, accounts, dashboard stats
 config/            settings (base/dev/prod), urls, api_urls
 apps/core          geo.py (haversine + track filtering), polyline, dates, rate limit, permissions, template filters
 apps/accounts      registration, login, profile, password reset, JWT endpoints, image sanitising
-apps/running       activities, services (start/pause/resume/finish), selectors (privacy gate), API, GPX export
+apps/running       activities, services (start/pause/resume/finish), multi-category gear inventory with shoe mileage tracking, selectors (privacy gate), owner-only monthly history calendar and CSV export, API, GPX export
 apps/gps_tracking  GPSPoint model, batch ingestion service + serializers
 apps/groups        groups, memberships, hashed-token invitations, competitions, leaderboards
-apps/dashboard     stats selectors, dashboard, platform admin (suspend/activate)
+apps/dashboard     stats selectors, weekly distance goals, run streaks and dashboard, platform admin (suspend/activate)
 apps/achievements  achievements + award rules (`seed_achievements`)
 apps/notifications in-app notifications
+apps/store         admin-managed gear products and WhatsApp ordering
 templates/ static/ HTML components, Bootstrap theme, ES-module GPS engine (static/js/tracker), map modules
 docs/ deploy/      architecture, iOS integration, deployment, gunicorn/nginx/systemd
 ```

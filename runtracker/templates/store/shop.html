@@ -1,0 +1,131 @@
+{% extends "base.html" %}{% load static %}{% block title %}Shop · SpeedX{% endblock %}
+{% block content %}
+<div class="shop-page">
+  <section class="shop-hero scroll-reveal" data-reveal>
+    <div>
+      <span class="shop-eyebrow"><i class="bi bi-bag-heart"></i> SPEEDX STORE</span>
+      <h1>Gear up for your next run.</h1>
+      <p>Running essentials, ready when you are.</p>
+    </div>
+    {% if perms.store.add_gearproduct %}
+      <div class="shop-admin-actions">
+        <button class="shop-add-product-button" type="button" data-no-loader
+                data-bs-toggle="modal" data-bs-target="#addProductModal">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Add product
+        </button>
+        <a class="shop-admin-link" href="{% url 'admin:store_gearproduct_changelist' %}">
+          <i class="bi bi-sliders"></i> Manage products
+        </a>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if products %}
+    <section class="shop-product-grid" aria-label="Available running products">
+      {% for product in products %}
+        <button class="shop-product-card scroll-reveal {% cycle '' 'reveal-delay-1' 'reveal-delay-2' 'reveal-delay-3' 'reveal-delay-4' %}"
+                data-reveal data-no-loader type="button" data-bs-toggle="modal" data-bs-target="#productModal"
+                data-product-title="{{ product.title }}"
+                data-product-image="{{ product.image.url }}"
+                data-product-price="{{ product.price_display }}"
+                data-product-description="{{ product.description }}"
+                data-product-whatsapp-url="{{ product.whatsapp_url }}"
+                aria-label="View {{ product.title }}">
+          <span class="shop-product-image-wrap">
+            <img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy">
+            <span class="shop-product-open"><i class="bi bi-arrow-up-right"></i></span>
+          </span>
+          <span class="shop-product-content">
+            <strong class="shop-product-title">{{ product.title }}</strong>
+            <span class="shop-product-description">{{ product.description }}</span>
+            <span class="shop-product-footer">
+              <strong>{{ product.price_display }}</strong><span>View details <i class="bi bi-arrow-right"></i></span>
+            </span>
+          </span>
+        </button>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="shop-empty scroll-reveal" data-reveal>
+      <span><i class="bi bi-bag"></i></span>
+      <h2>New gear is on the way</h2>
+      <p>Check back soon for running essentials from SpeedX.</p>
+      {% if perms.store.add_gearproduct %}
+        <button class="shop-empty-action" type="button" data-no-loader
+                data-bs-toggle="modal" data-bs-target="#addProductModal">Add your first product</button>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+
+{% if perms.store.add_gearproduct %}
+  <div class="modal fade shop-product-modal shop-add-modal" id="addProductModal" tabindex="-1"
+       aria-labelledby="addProductModalTitle" aria-hidden="true"
+       data-show-modal="{% if open_add_modal %}true{% else %}false{% endif %}">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="post" enctype="multipart/form-data" action="{% url 'store:add_product' %}">
+        {% csrf_token %}
+        <div class="modal-header shop-add-modal-header">
+          <div>
+            <span class="shop-modal-eyebrow"><i class="bi bi-bag-plus"></i> SPEEDX STORE</span>
+            <h2 class="modal-title" id="addProductModalTitle">Add a product</h2>
+          </div>
+          <button type="button" class="shop-modal-close" data-no-loader data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="modal-body shop-add-fields">
+          {% if product_form.non_field_errors %}
+            <div class="shop-form-errors" role="alert">{{ product_form.non_field_errors }}</div>
+          {% endif %}
+          {% for field in product_form %}
+            {% if field.name == "is_active" %}
+              <label class="shop-active-field" for="{{ field.id_for_label }}">
+                {{ field }} <span>Show this product in the shop</span>
+              </label>
+            {% else %}
+              <div class="shop-form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+              </div>
+            {% endif %}
+            {% for error in field.errors %}<div class="shop-form-error" role="alert">{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+        <div class="shop-add-modal-footer">
+          <button class="shop-add-cancel" type="button" data-no-loader data-bs-dismiss="modal">Cancel</button>
+          <button class="shop-add-submit" type="submit"><i class="bi bi-plus-lg"></i> Add product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<div class="modal fade shop-product-modal" id="productModal" tabindex="-1"
+     aria-labelledby="productModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <button type="button" class="shop-modal-close" data-no-loader data-bs-dismiss="modal" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="shop-modal-layout">
+        <div class="shop-modal-image-wrap"><img id="productModalImage" src="" alt=""></div>
+        <div class="shop-modal-info">
+          <span class="shop-modal-eyebrow"><i class="bi bi-patch-check"></i> SPEEDX STORE</span>
+          <h2 id="productModalTitle"></h2>
+          <strong class="shop-modal-price" id="productModalPrice"></strong>
+          <p id="productModalDescription"></p>
+          <a id="productBuyNow" class="shop-buy-button" data-no-loader href="#" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-whatsapp"></i> Buy now on WhatsApp
+          </a>
+          <small class="shop-order-note">Your order opens in WhatsApp with the product and your name included.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/shop.js' %}?v=3"></script>
+{% endblock %}

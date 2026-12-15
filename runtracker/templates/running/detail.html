@@ -2,7 +2,7 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
   <div><h1 class="h3 mb-0">{{ activity.title }}</h1>
-    <div class="text-muted small">{% if not is_owner %}{{ activity.user.username }} · {% endif %}{{ activity.started_at|date:"l, j F Y · H:i" }} · <span class="badge text-bg-light">{{ activity.get_visibility_display }}{% if activity.group %}: {{ activity.group.name }}{% endif %}</span></div></div>
+    <div class="text-muted small">{% if not is_owner %}{{ activity.user.username }} · {% endif %}{{ activity.started_at|date:"l, j F Y · H:i" }} · <span class="badge text-bg-light">{{ activity.get_visibility_display }}{% if activity.group %}: {{ activity.group.name }}{% endif %}</span>{% if is_owner and activity.gear %} · <span class="badge text-bg-light"><i class="bi bi-person-walking"></i> {{ activity.gear.name }}</span>{% endif %}</div></div>
   {% if is_owner %}<div class="d-flex gap-2">
     <a class="btn btn-outline-secondary btn-sm" href="{% url 'running:export_gpx' activity.id %}"><i class="bi bi-download"></i> GPX</a>
     <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#editModal"><i class="bi bi-gear"></i> Settings</button>
@@ -27,7 +27,7 @@
 {% if is_owner %}
 <div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'running:update' activity.id %}">{% csrf_token %}
   <div class="modal-header"><h5 class="modal-title">Activity settings</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-  <div class="modal-body">{% include "components/form_fields.html" with form=edit_form %}<p class="small text-muted">Only members of the selected group can see a shared run, and only after it is finished.</p></div>
+  <div class="modal-body">{% include "components/form_fields.html" with form=edit_form %}<p class="small text-muted">Only members of the selected group can see a shared run, and only after it is finished.</p><a class="small" href="{% url 'running:gear' %}">Manage running gear</a></div>
   <div class="modal-footer"><button class="btn btn-primary">Save</button></div></form></div></div>
 <div class="modal fade" id="delModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'running:delete' activity.id %}">{% csrf_token %}
   <div class="modal-header"><h5 class="modal-title">Delete this run?</h5></div>

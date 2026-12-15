@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -8,6 +9,9 @@ class UserProfile(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     profile_picture = models.ImageField(upload_to="avatars/", blank=True)
+    weekly_goal_km = models.PositiveSmallIntegerField(
+        "Weekly distance goal (km)", default=10, validators=[MinValueValidator(1), MaxValueValidator(300)],
+        help_text="Set a weekly distance target between 1 and 300 km.")
     date_of_birth = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
     height_cm = models.PositiveSmallIntegerField("Height (cm)", null=True, blank=True)

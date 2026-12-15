@@ -1,0 +1,129 @@
+{% extends "base.html" %}{% load static %}{% block title %}Running gear · RunTracker{% endblock %}
+{% block content %}
+<div class="gear-page">
+  <section class="gear-hero scroll-reveal" data-reveal>
+    <div>
+      <span class="gear-eyebrow"><i class="bi bi-person-walking"></i> TRAIN SMARTER</span>
+      <h1>Your running gear</h1>
+      <p>Keep shoes, clothing and accessories organized in one place.</p>
+    </div>
+    <button class="gear-add-button" type="button" data-no-loader data-bs-toggle="modal" data-bs-target="#gearModal">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Add gear</span>
+    </button>
+  </section>
+
+  <section class="gear-list-section scroll-reveal" data-reveal aria-label="Your running gear">
+    <div class="gear-section-heading">
+      <span class="gear-section-icon"><i class="bi bi-collection"></i></span>
+      <div>
+        <h2>All gear <span class="gear-item-count">{{ gear_items|length }}</span></h2>
+        <p>Track shoe mileage, edit equipment, or retire items you no longer use.</p>
+      </div>
+    </div>
+    {% if gear_items %}
+      <div class="gear-list">
+        {% for gear_item in gear_items %}
+          <article class="gear-card {% if gear_item.is_retired %}gear-card--retired{% endif %}">
+            <div class="gear-card-heading">
+              <span class="gear-item-icon"><i class="bi bi-person-walking" aria-hidden="true"></i></span>
+              <div class="gear-card-name">
+                <h3>{{ gear_item.name }}</h3>
+                <span>{{ gear_item.get_gear_type_display }} · {% if gear_item.is_retired %}Retired{% else %}In use{% endif %}</span>
+              </div>
+              <a class="gear-edit-link" href="?edit={{ gear_item.pk }}" aria-label="Edit {{ gear_item.name }}" title="Edit gear">
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+              </a>
+            </div>
+            {% if gear_item.gear_type == "shoes" %}
+              <div class="gear-mileage-summary">
+                <strong>{{ gear_item.distance_km|floatformat:1 }} <small>km</small></strong>
+                <span>of {{ gear_item.target_distance_km }} km</span>
+              </div>
+              <div class="gear-progress-track" role="progressbar" aria-label="{{ gear_item.name }} mileage"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ gear_item.wear_percent }}">
+                <span class="gear-progress-fill {% if gear_item.wear_percent >= 80 %}gear-progress-fill--high{% endif %}"
+                      style="width: {{ gear_item.wear_percent }}%"></span>
+              </div>
+              <div class="gear-mileage-footer">
+                <span>{{ gear_item.remaining_km|floatformat:1 }} km remaining</span>
+                <span>{{ gear_item.wear_percent }}% used</span>
+              </div>
+            {% endif %}
+            <div class="gear-card-actions">
+              <form method="post" action="{% url 'running:gear_toggle_retired' gear_item.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="gear-retire-button">
+                  {% if gear_item.is_retired %}<i class="bi bi-arrow-counterclockwise"></i> Return to use
+                  {% else %}<i class="bi bi-archive"></i> Retire{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'running:gear_delete' gear_item.pk %}"
+                    onsubmit="return confirm('Delete this gear item? Any run link will be removed.');">
+                {% csrf_token %}
+                <button type="submit" class="gear-delete-button" title="Delete gear" aria-label="Delete {{ gear_item.name }}">
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="gear-empty">
+        <span><i class="bi bi-collection"></i></span>
+        <strong>No gear added yet</strong>
+        <p>Add your shoes, clothing or accessories to keep everything organized.</p>
+        <button class="gear-empty-add" type="button" data-no-loader data-bs-toggle="modal" data-bs-target="#gearModal">
+          <i class="bi bi-plus-lg"></i> Add your first gear
+        </button>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="modal fade" id="gearModal" tabindex="-1" aria-labelledby="gearModalTitle" aria-hidden="true"
+     data-show-modal="{% if open_gear_modal %}true{% else %}false{% endif %}">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content gear-modal-content" method="post" action="{% url 'running:gear' %}{% if editing_gear %}?edit={{ editing_gear.pk }}{% endif %}">
+      {% csrf_token %}
+      {% if editing_gear %}<input type="hidden" name="gear_id" value="{{ editing_gear.pk }}">{% endif %}
+      <div class="modal-header">
+        <div>
+          <span class="gear-modal-eyebrow">{% if editing_gear %}UPDATE ITEM{% else %}YOUR RUN KIT{% endif %}</span>
+          <h2 class="modal-title" id="gearModalTitle">{% if editing_gear %}Edit gear{% else %}Add gear{% endif %}</h2>
+        </div>
+        <button type="button" class="btn-close" data-no-loader data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body gear-modal-fields">
+        <div class="gear-field">
+          <label for="{{ form.name.id_for_label }}">Name</label>
+          {{ form.name }}
+          {% for error in form.name.errors %}<small class="gear-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="gear-field">
+          <label for="{{ form.gear_type.id_for_label }}">Type</label>
+          {{ form.gear_type }}
+          {% for error in form.gear_type.errors %}<small class="gear-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="gear-field" id="gear-shoe-mileage-field"
+             {% if editing_gear and editing_gear.gear_type != "shoes" %}hidden{% endif %}>
+          <label for="{{ form.target_distance_km.id_for_label }}">Replace shoes after (km)</label>
+          {{ form.target_distance_km }}
+          <small class="gear-field-hint">Set a wear limit between 200 and 2,000 km. Default: 700 km.</small>
+          {% for error in form.target_distance_km.errors %}<small class="gear-error">{{ error }}</small>{% endfor %}
+        </div>
+        <p class="gear-form-note">Shoes can be assigned to runs for automatic mileage tracking.</p>
+      </div>
+      <div class="modal-footer">
+        {% if editing_gear %}<a class="gear-cancel-link me-auto" href="{% url 'running:gear' %}">Cancel edit</a>{% endif %}
+        <button type="submit" class="gear-save-button">
+          <i class="bi bi-check2-circle"></i> {% if editing_gear %}Save changes{% else %}Add gear{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/gear.js' %}?v=1"></script>
+{% endblock %}

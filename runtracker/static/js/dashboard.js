@@ -1,4 +1,71 @@
 (function () {
+  function initProductSlider() {
+    var slider = document.querySelector("[data-product-slider]");
+    if (!slider) return;
+
+    var previous = document.querySelector("[data-slider-prev]");
+    var next = document.querySelector("[data-slider-next]");
+    var likedKey = "speedx-liked-products";
+    var liked = [];
+
+    try {
+      liked = JSON.parse(window.localStorage.getItem(likedKey) || "[]");
+    } catch (error) {
+      liked = [];
+    }
+
+    function saveLiked() {
+      try {
+        window.localStorage.setItem(likedKey, JSON.stringify(liked));
+      } catch (error) {
+        // Likes remain available for the current page if storage is unavailable.
+      }
+    }
+
+    slider.querySelectorAll("[data-product-id]").forEach(function (button) {
+      var id = button.getAttribute("data-product-id");
+      var isLiked = liked.indexOf(id) !== -1;
+      button.setAttribute("aria-pressed", String(isLiked));
+      button.classList.toggle("is-liked", isLiked);
+      button.querySelector("i").className = isLiked ? "bi bi-heart-fill" : "bi bi-heart";
+      button.addEventListener("click", function () {
+        var currentlyLiked = button.getAttribute("aria-pressed") === "true";
+        var updated = !currentlyLiked;
+        button.setAttribute("aria-pressed", String(updated));
+        button.classList.toggle("is-liked", updated);
+        button.querySelector("i").className = updated ? "bi bi-heart-fill" : "bi bi-heart";
+        liked = updated ? liked.concat(id) : liked.filter(function (item) { return item !== id; });
+        saveLiked();
+      });
+    });
+
+    function cardStep() {
+      var card = slider.querySelector(".featured-product-card");
+      if (!card) return slider.clientWidth;
+      var gap = parseFloat(window.getComputedStyle(slider).columnGap) || 0;
+      return card.getBoundingClientRect().width + gap;
+    }
+
+    function updateButtons() {
+      if (previous) previous.disabled = slider.scrollLeft <= 2;
+      if (next) next.disabled = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 2;
+    }
+
+    if (previous) previous.addEventListener("click", function (event) {
+      event.preventDefault();
+      slider.scrollBy({ left: -cardStep(), behavior: "smooth" });
+    });
+    if (next) next.addEventListener("click", function (event) {
+      event.preventDefault();
+      slider.scrollBy({ left: cardStep(), behavior: "smooth" });
+    });
+    slider.addEventListener("scroll", updateButtons, { passive: true });
+    window.addEventListener("resize", updateButtons);
+    updateButtons();
+  }
+
+  initProductSlider();
+
   function build(id, dataId, color, type) {
     var canvas = document.getElementById(id), node = document.getElementById(dataId);
     if (!canvas || !node || !window.Chart) return;

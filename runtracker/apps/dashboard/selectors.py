@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.db.models import Avg, Count, Max, Sum
-from django.db.models.functions import TruncMonth, TruncWeek
+from django.db.models.functions import TruncDate, TruncMonth, TruncWeek
 from django.utils import timezone
 
 from apps.running.models import RunningActivity
@@ -64,6 +64,58 @@ def monthly_series(user, months=12):
     got = {(timezone.localtime(r["b"]).year, timezone.localtime(r["b"]).month): r["d"] for r in rows}
     labels = [datetime(y, m, 1).strftime("%b %y") for y, m in keys]
     return {"labels": labels, "values": [round((got.get(k, 0) or 0) / 1000, 2) for k in keys]}
+
+
+def weekly_goal_progress(user):
+    now = timezone.localtime()
+    week_start = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now.weekday())
+    week_end = week_start + timedelta(days=7)
+    distance_m = (_completed(user).filter(started_at__gte=week_start, started_at__lt=week_end)
+                  .aggregate(total=Sum("distance_meters"))["total"] or 0)
+    target_km = user.profile.weekly_goal_km
+    target_m = target_km * 1000
+    completed = distance_m >= target_m
+    return {
+        "distance_km": round(distance_m / 1000, 1),
+        "target_km": target_km,
+        "remaining_km": round(max(0, target_m - distance_m) / 1000, 1),
+        "progress_percent": min(100, round(distance_m * 100 / target_m)),
+        "completed": completed,
+        "week_start": week_start.date(),
+        "week_end": (week_end - timedelta(days=1)).date(),
+    }
+
+
+def running_streak(user):
+    today = timezone.localdate()
+    run_days = sorted({
+        day for day in _completed(user)
+        .annotate(local_day=TruncDate("started_at", tzinfo=timezone.get_current_timezone()))
+        .values_list("local_day", flat=True)
+        .distinct()
+        if day <= today
+    })
+    run_day_set = set(run_days)
+
+    current_days = 0
+    streak_day = today if today in run_day_set else today - timedelta(days=1)
+    while streak_day in run_day_set:
+        current_days += 1
+        streak_day -= timedelta(days=1)
+
+    longest_days = 0
+    consecutive_days = 0
+    previous_day = None
+    for day in run_days:
+        consecutive_days = consecutive_days + 1 if previous_day == day - timedelta(days=1) else 1
+        longest_days = max(longest_days, consecutive_days)
+        previous_day = day
+
+    return {
+        "current_days": current_days,
+        "longest_days": longest_days,
+        "ran_today": today in run_day_set,
+    }
 
 
 def platform_stats():

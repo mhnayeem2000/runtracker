@@ -38,12 +38,22 @@ class UserForm(forms.ModelForm):
 
 class ProfileForm(forms.ModelForm):
     date_of_birth = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    weekly_goal_km = forms.IntegerField(
+        min_value=1, max_value=300, required=False,
+        label="Weekly distance goal (km)",
+        help_text="Your dashboard tracks completed runs against this target.",
+        widget=forms.NumberInput(attrs={"min": 1, "max": 300, "step": 1}),
+    )
 
     class Meta:
         model = UserProfile
-        fields = ("profile_picture", "date_of_birth", "gender", "bio", "preferred_unit",
+        fields = ("profile_picture", "date_of_birth", "gender", "bio", "preferred_unit", "weekly_goal_km",
                   "height_cm", "weight_kg", "hide_start_end", "privacy_zone_meters")
         widgets = {"bio": forms.Textarea(attrs={"rows": 3})}
+
+    def clean_weekly_goal_km(self):
+        value = self.cleaned_data.get("weekly_goal_km")
+        return value if value is not None else self.instance.weekly_goal_km
 
     def clean_height_cm(self):
         value = self.cleaned_data["height_cm"]

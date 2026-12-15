@@ -7,3 +7,4 @@ media/
 staticfiles/
 .cache/
 db.sqlite3
+IPA/SpeedXIOS/build/

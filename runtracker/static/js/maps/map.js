@@ -72,10 +72,12 @@ function decodePolyline(encoded) {
 }
 
 export async function createLiveMap(el) {
-  const map = createMap(el, 16, { rotate: true });
+  const map = createMap(el, 16);
   map.dragging.disable();
-  L.DomUtil.create("div", "live-position-marker", map.getContainer()).setAttribute("aria-hidden", "true");
-  let lines = [], line = null, startMarker = null, lastHeadingPosition = null, currentBearing = null;
+  const positionMarker = L.DomUtil.create("div", "live-position-marker", map.getContainer());
+  positionMarker.setAttribute("aria-hidden", "true");
+  let lines = [], line = null, startMarker = null, lastHeadingPosition = null;
+  let currentHeading = null;
   let hasPosition = false;
   return {
     reset() {
@@ -85,9 +87,9 @@ export async function createLiveMap(el) {
       if (startMarker) map.removeLayer(startMarker);
       startMarker = null;
       lastHeadingPosition = null;
-      currentBearing = null;
+      currentHeading = null;
+      positionMarker.style.transform = "translate(-50%, -50%) rotate(0deg)";
       hasPosition = false;
-      map.setBearing(0, { animate: false });
     },
     setCurrent(lat, lng, { heading = null, speed = null, tracking = false } = {}) {
       const position = [lat, lng];
@@ -96,11 +98,11 @@ export async function createLiveMap(el) {
           ? ((heading % 360) + 360) % 360
           : null;
         const moved = lastHeadingPosition && distanceMeters(lastHeadingPosition, position) >= 4;
-        const nextBearing = reportedHeading ?? (moved ? bearingBetween(lastHeadingPosition, position) : null);
-        if (nextBearing !== null
-          && (currentBearing === null || Math.abs(angularDifference(currentBearing, nextBearing)) >= 5)) {
-          currentBearing = nextBearing;
-          map.setBearing(nextBearing, { animate: true, duration: 0.35 });
+        const nextHeading = reportedHeading ?? (moved ? bearingBetween(lastHeadingPosition, position) : null);
+        if (nextHeading !== null) {
+          if (currentHeading === null) currentHeading = nextHeading;
+          else currentHeading += angularDifference(currentHeading, nextHeading);
+          positionMarker.style.transform = `translate(-50%, -50%) rotate(${currentHeading}deg)`;
         }
         if (moved || !lastHeadingPosition) lastHeadingPosition = position;
       }

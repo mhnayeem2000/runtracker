@@ -1,7 +1,7 @@
 import { fmtDuration, fmtPace } from "./geo.js";
 import { GPS_OPTIONS, Tracker } from "./engine.js?v=3";
 import * as idb from "./idb.js";
-import { createLiveMap } from "../maps/map.js?v=3";
+import { createLiveMap } from "../maps/map.js?v=4";
 
 const cfg = JSON.parse(document.getElementById("tracker-config").textContent);
 const $ = (id) => document.getElementById(id);

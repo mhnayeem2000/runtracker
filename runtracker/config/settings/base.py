@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.dashboard",
     "apps.achievements",
     "apps.notifications",
+    "apps.store",
 ]
 
 MIDDLEWARE = [
@@ -133,6 +134,7 @@ STORAGES = {
 }
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+SHOP_WHATSAPP_NUMBER = os.getenv("SHOP_WHATSAPP_NUMBER", "8801846014034")
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024  # caps GPS batch bodies
 

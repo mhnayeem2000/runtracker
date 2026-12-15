@@ -17,3 +17,4 @@ class PWATests(SimpleTestCase):
         self.assertEqual(response["Content-Type"], "application/javascript")
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         self.assertEqual(response["Cache-Control"], "no-cache")
+        self.assertContains(response, 'speedx-shell-v4')
